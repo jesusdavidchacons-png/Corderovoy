@@ -1,255 +1,188 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VoyCordero — Próximamente</title>
-  <meta name="description" content="Todo lo que necesitas en tu pueblo — motos, mandados y más — en un solo lugar, rápido y con gente de confianza.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CorderoVoy — Próximamente</title>
+  <meta name="description" content="Tu pueblo en movimiento. Motos, mandados, delivery y servicios verificados en Cordero, Táchira." />
+  <meta name="theme-color" content="#141414" />
+  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #0b0c0e;
-      --surface: #14161a;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f5f5f7;
-      --muted: #9a9da6;
-      --accent: #ffffff;
-      --badge-bg: rgba(255, 255, 255, 0.06);
+      --cv-bg: #141414;
+      --cv-surface: #1b1b1b;
+      --cv-lime: #A4F91E;
+      --cv-lime-hover: #8CE012;
+      --cv-amber: #FFC400;
+      --cv-border: rgba(255, 255, 255, 0.08);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-    }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
     body {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 2.5rem 1.5rem;
-      text-align: center;
-      background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 60%);
+      background: var(--cv-bg);
+      color: #f5f5f5;
+      overflow-x: hidden;
+      background-image: radial-gradient(circle at 50% 0%, rgba(164, 249, 30, 0.06) 0%, transparent 55%);
     }
 
-    .container {
-      width: 100%;
-      max-width: 680px;
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.75rem;
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
     }
 
-    /* Logo */
-    .logo-wrapper {
-      width: 88px;
-      height: 88px;
-      border-radius: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-    }
-
-    .logo-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Respaldo por si aún no subes logo.png */
-    .logo-fallback {
-      font-size: 1.8rem;
-      font-weight: 700;
-      letter-spacing: -0.05em;
-      color: var(--text);
-    }
-
-    /* Badge de estado */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.95rem;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    .cv-dot-lime {
+      background: var(--cv-lime);
+      box-shadow: 0 0 10px rgba(164, 249, 30, 0.75);
       animation: pulse 2s infinite ease-in-out;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
-    /* Textos principales */
-    h1 {
-      font-size: clamp(2.1rem, 6vw, 3.4rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-      color: var(--text);
+    .cv-badge {
+      background: rgba(164, 249, 30, 0.10);
+      color: var(--cv-lime);
+      border: 1px solid rgba(164, 249, 30, 0.30);
     }
 
-    .subtitle {
-      font-size: clamp(1rem, 2.5vw, 1.15rem);
-      font-weight: 300;
-      line-height: 1.6;
-      color: var(--muted);
-      max-width: 520px;
+    .cv-card {
+      background: var(--cv-surface);
+      border: 1px solid var(--cv-border);
     }
 
-    /* Pilares de la app */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-      width: 100%;
-      margin-top: 0.5rem;
+    .cv-btn-lime {
+      background: var(--cv-lime);
+      color: #111111;
     }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.15rem 1rem;
-      text-align: left;
-      transition: border-color 0.25s ease;
-    }
-
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .card-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 0.3rem;
-    }
-
-    .card-text {
-      font-size: 0.8rem;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-
-    /* Botón minimal */
-    .cta {
-      margin-top: 0.5rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.8rem 1.6rem;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #0b0c0e;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .cta:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-
-    /* Footer */
-    footer {
-      font-size: 0.78rem;
-      color: rgba(154, 157, 166, 0.65);
-      padding-top: 2rem;
-    }
-
-    /* Móvil */
-    @media (max-width: 600px) {
-      .features {
-        grid-template-columns: 1fr;
-      }
-      .card {
-        text-align: center;
-      }
+    .cv-btn-lime:hover {
+      background: var(--cv-lime-hover);
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col justify-between">
 
-  <main class="container">
-    <!-- Logo de la app -->
-    <div class="logo-wrapper">
-      <img src="logo.png" alt="Logo VoyCordero" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-      <span class="logo-fallback" style="display:none;">VC</span>
-    </div>
+  <!-- ========================================================= -->
+  <!-- 1. INTRO CON VIDEO DE ANIMACIÓN (CorderoVoy.mp4)          -->
+  <!-- ========================================================= -->
+  <div id="introOverlay" class="fixed inset-0 z-50 flex items-center justify-center" style="background: var(--cv-bg);">
+    <video
+      id="introVideo"
+      src="CorderoVoy.mp4"
+      poster="icono_CorderoVoy.png"
+      class="w-full h-full object-cover"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <button
+      onclick="cerrarIntro()"
+      class="absolute top-6 right-5 px-4 py-1.5 rounded-full backdrop-blur-md text-xs font-semibold text-white/90 transition hover:text-white"
+      style="background: rgba(20, 20, 20, 0.65); border: 1px solid rgba(255, 196, 0, 0.35);"
+    >
+      Saltar
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. PANTALLA MINIMAL "PRÓXIMAMENTE"                        -->
+  <!-- ========================================================= -->
+  <main class="w-full max-w-lg mx-auto flex-1 flex flex-col items-center justify-center px-5 py-12 text-center gap-7">
+
+    <!-- Logo oficial -->
+    <img
+      src="logo_CorderoVoy.png"
+      alt="CorderoVoy"
+      class="h-14 sm:h-16 w-auto max-w-[260px] object-contain"
+    />
 
     <!-- Etiqueta Próximamente -->
-    <div class="badge">
-      <span class="dot"></span>
+    <div class="cv-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em]">
+      <span class="w-1.5 h-1.5 rounded-full cv-dot-lime"></span>
       Próximamente
     </div>
 
-    <!-- Título y propuesta -->
-    <h1>Tu pueblo,<br>en un solo lugar.</h1>
-    <p class="subtitle">
-      Motos, mandados y servicios locales rápidos, seguros y con tarifa clara. 
-      Estamos preparando el lanzamiento para mover Cordero con gente de confianza.
-    </p>
+    <!-- Propuesta de valor minimal -->
+    <div class="flex flex-col gap-3">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+        Tu pueblo en movimiento.
+      </h1>
+      <p class="text-sm text-white/60 leading-relaxed max-w-sm mx-auto">
+        Motos, mandados, delivery y servicios verificados en un solo lugar.
+        Estamos preparando el lanzamiento en Cordero, Táchira.
+      </p>
+    </div>
 
-    <!-- 3 pilares de la Súper App -->
-    <section class="features">
-      <div class="card">
-        <div class="card-title">Motos al instante</div>
-        <div class="card-text">Pide tu moto desde donde estés, sin esperas ni regateo.</div>
+    <!-- Resumen visual de la Súper App -->
+    <div class="grid grid-cols-3 gap-2.5 w-full mt-1">
+      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
+        <span class="text-xl">🏍️</span>
+        <span class="text-[11px] font-semibold text-white/90">Motos</span>
       </div>
-      <div class="card">
-        <div class="card-title">Mandados rápidos</div>
-        <div class="card-text">Envía o recibe paquetes, compras y diligencias en minutos.</div>
+      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
+        <span class="text-xl">📦</span>
+        <span class="text-[11px] font-semibold text-white/90">Mandados</span>
       </div>
-      <div class="card">
-        <div class="card-title">Súper App local</div>
-        <div class="card-text">Próximamente comercios, comida y servicios del pueblo.</div>
+      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
+        <span class="text-xl">🍔</span>
+        <span class="text-[11px] font-semibold text-white/90">Delivery</span>
       </div>
-    </section>
+    </div>
 
-    <!-- Opcional: cambia el número por tu WhatsApp -->
-    <a class="cta" href="https://wa.me/584000000000?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20lanzamiento%20de%20VoyCordero" target="_blank" rel="noopener">
-      Únete como conductor o comercio
+    <!-- Botón WhatsApp para conductores fundadores o info -->
+    <a
+      href="https://wa.me/584140000000?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20lanzamiento%20de%20CorderoVoy"
+      target="_blank"
+      rel="noopener"
+      class="cv-btn-lime inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-bold transition active:scale-[0.98] mt-1"
+    >
+      Quiero ser conductor fundador
     </a>
   </main>
 
-  <footer>
-    © 2026 VoyCordero · Cordero, Táchira
+  <!-- Footer minimalista -->
+  <footer class="w-full max-w-lg mx-auto px-5 pb-6 pt-2 flex items-center justify-between text-[11px] text-white/40">
+    <div class="flex items-center gap-2">
+      <img src="icono_CorderoVoy.png" alt="CorderoVoy" class="h-4 w-4 rounded object-contain opacity-80" />
+      <span>© 2026 CorderoVoy</span>
+    </div>
+    <span>Cordero, Táchira</span>
   </footer>
 
+  <script>
+    const introOverlay = document.getElementById('introOverlay');
+    const introVideo = document.getElementById('introVideo');
+
+    function cerrarIntro() {
+      if (!introOverlay || introOverlay.classList.contains('fade-out')) return;
+      introOverlay.classList.add('fade-out');
+      setTimeout(() => {
+        introOverlay.style.display = 'none';
+        if (introVideo) introVideo.pause();
+      }, 600);
+    }
+
+    if (introVideo) {
+      introVideo.addEventListener('ended', cerrarIntro);
+      introVideo.addEventListener('error', cerrarIntro);
+      setTimeout(() => {
+        if (introVideo.paused && introVideo.currentTime === 0) {
+          cerrarIntro();
+        }
+      }, 2500);
+    } else {
+      cerrarIntro();
+    }
+  </script>
 </body>
 </html>
