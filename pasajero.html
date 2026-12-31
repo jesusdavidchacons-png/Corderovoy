@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedir Carrera — CorderoVoy</title>
+  <meta name="theme-color" content="#A4F91E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --cv-bg: #0f110e;
+      --cv-surface: #151914;
+      --cv-surface-2: #1c221a;
+      --cv-lime: #A4F91E;
+      --cv-lime-deep: #76CC0E;
+      --cv-amber: #FFC400;
+      --cv-border: rgba(255, 255, 255, 0.09);
+    }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top, #1d2815 0%, #0b0d0a 55%, #070807 100%);
+      color: #f5f5f5;
+    }
+    .cv-sheet {
+      background: linear-gradient(180deg, rgba(28, 37, 22, 0.96) 0%, rgba(18, 21, 17, 0.98) 38%, rgba(12, 14, 11, 1) 100%);
+      border-top: 1px solid rgba(164, 249, 30, 0.22);
+      box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .cv-surface { background: var(--cv-surface); border-color: var(--cv-border); }
+    .cv-surface-2 {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
+      border-color: var(--cv-border);
+    }
+    .cv-text-lime { color: var(--cv-lime); }
+    .cv-btn-lime {
+      background: linear-gradient(135deg, #B5FF3B 0%, #A4F91E 45%, #73C90C 100%);
+      color: #0d1208;
+      box-shadow: 0 8px 24px rgba(164, 249, 30, 0.28);
+    }
+    .cv-btn-lime:hover { filter: brightness(1.05); box-shadow: 0 10px 28px rgba(164, 249, 30, 0.4); }
+    .cv-veh-active {
+      background: linear-gradient(160deg, rgba(164, 249, 30, 0.22) 0%, rgba(118, 204, 14, 0.06) 100%);
+      border: 1.5px solid rgba(164, 249, 30, 0.85);
+      box-shadow: 0 6px 20px rgba(164, 249, 30, 0.14);
+    }
+    .cv-glass {
+      background: rgba(13, 16, 12, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cv-focus:focus { outline: none; border-color: var(--cv-lime); box-shadow: 0 0 0 2px rgba(164,249,30,0.18); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4">
+
+  <div class="w-full max-w-md h-screen sm:h-[820px] sm:rounded-[34px] overflow-hidden sm:border border-white/15 flex flex-col shadow-2xl" style="background: var(--cv-bg);">
+
+    <div class="relative flex-1 bg-[#141619]">
+      <div id="map" class="w-full h-full"></div>
+
+      <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20 gap-2">
+        <div class="flex items-center gap-1.5">
+          <a href="index.html" class="px-3 py-1.5 rounded-full cv-glass text-[11px] font-semibold text-white hover:bg-black/80 transition">← Inicio</a>
+          <a href="farmacia247.html" class="px-3 py-1.5 rounded-full cv-glass text-[11px] font-bold cv-text-lime hover:bg-black/80 transition">💊 24/7</a>
+        </div>
+        <div class="flex items-center gap-1.5 pointer-events-none">
+          <div class="px-2.5 py-1.5 rounded-full cv-glass text-[10px] flex items-center gap-1.5">
+            <span id="gps-dot" class="w-2 h-2 rounded-full animate-pulse" style="background: var(--cv-amber);"></span>
+            <span id="gps-status">GPS...</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-full cv-glass text-[10px]">
+            <span id="nearby-count" class="cv-text-lime font-bold">0</span> cerca · <strong id="rate-badge">Bs 50</strong>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="centerGPS()" title="Mi ubicación" class="absolute bottom-4 right-4 w-11 h-11 rounded-full cv-glass flex items-center justify-center cv-text-lime z-10 active:scale-95 transition">◎</button>
+      <button onclick="toggleTraffic()" id="btn-traffic" title="Tráfico en vivo" class="absolute bottom-4 right-16 px-3 h-11 rounded-full cv-glass text-[11px] font-bold cv-text-lime z-10 active:scale-95 transition" style="border-color: rgba(164, 249, 30, 0.45);">Tráfico ON</button>
+      <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full cv-btn-lime text-xs font-extrabold z-10">0 km · 0 min</div>
+    </div>
+
+    <div class="cv-sheet rounded-t-[30px] px-5 pt-3 pb-5 flex flex-col gap-3 max-h-[65%] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-0.5 shrink-0"></div>
+
+      <div id="step-booking" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight">¿A dónde vamos?</h1>
+            <p class="text-[11px] text-white/45">Cordero, Táchira · Tarifa clara al instante</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold cv-text-lime" style="background: rgba(164,249,30,0.12); border: 1px solid rgba(164,249,30,0.22);">Fase 01</span>
+        </div>
+
+        <div class="relative flex flex-col gap-2 cv-surface-2 p-3 rounded-2xl border">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-[0_0_8px_#A4F91E]" style="background: var(--cv-lime);"></span>
+            <input id="input-origin" type="text" placeholder="Buscando tu ubicación GPS..." class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
+          </div>
+          <div class="h-px bg-white/10 ml-5"></div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-white shrink-0"></span>
+            <input id="input-dest" type="text" autocomplete="off"
+                   placeholder="Escribe San Cristóbal, Sambil... o toca el mapa"
+                   oninput="onDestType(this.value)"
+                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDestManual(); }"
+                   class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
+            <button id="btn-clear-dest" onclick="clearDest()" class="hidden text-xs text-white/40 hover:text-white px-1">✕</button>
+          </div>
+          <div id="dest-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 cv-surface border rounded-2xl overflow-hidden shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
+        </div>
+
+        <div id="trip-eta-bar" class="hidden items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs" style="background: linear-gradient(90deg, rgba(164, 249, 30, 0.16) 0%, rgba(164, 249, 30, 0.05) 100%); border: 1px solid rgba(164, 249, 30, 0.28);">
+          <span class="text-white/80">Duración estimada (con tráfico):</span>
+          <strong class="cv-text-lime" id="trip-eta-text">-</strong>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectVehicle('moto')" id="veh-moto" class="p-3 rounded-2xl border cv-surface-2 text-left transition">
+            <div class="text-xs font-bold">🏍️ Moto</div>
+            <div class="text-[10px] text-white/60">1 pas. · ligero</div>
+            <div class="text-[10px] text-white/45" id="cnt-moto">0 en línea</div>
+            <div class="text-xs font-extrabold mt-1" id="price-moto">$1.55</div>
+          </button>
+          <button onclick="selectVehicle('carro')" id="veh-carro" class="p-3 rounded-2xl cv-veh-active text-left transition">
+            <div class="text-xs font-bold">🚗 Carro</div>
+            <div class="text-[10px] text-white/70">3 pas. · 2 mal.</div>
+            <div class="text-[10px] text-white/50" id="cnt-carro">0 en línea</div>
+            <div class="text-xs font-extrabold cv-text-lime mt-1" id="price-carro">$2.65</div>
+          </button>
+          <button onclick="selectVehicle('camioneta')" id="veh-camioneta" class="p-3 rounded-2xl border cv-surface-2 text-left transition">
+            <div class="text-xs font-bold">🚙 Camioneta</div>
+            <div class="text-[10px] text-white/60">4 pas. · 3 mal.</div>
+            <div class="text-[10px] text-white/45" id="cnt-camioneta">0 en línea</div>
+            <div class="text-xs font-extrabold mt-1" id="price-camioneta">$4.15</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input id="passenger-phone" type="tel" placeholder="Tu teléfono / WhatsApp *" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs cv-focus text-white placeholder-white/40" />
+          <select id="payment-method" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs font-semibold cv-focus text-white">
+            <option value="Pago Móvil" class="bg-[#151914]">Pago Móvil</option>
+            <option value="Efectivo $" class="bg-[#151914]">Efectivo ($)</option>
+            <option value="Efectivo Bs" class="bg-[#151914]">Efectivo (Bs)</option>
+            <option value="Binance / USDT" class="bg-[#151914]">Binance / USDT</option>
+          </select>
+        </div>
+
+        <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm active:scale-[0.99] transition">
+          Pedir carrera <span id="cta-total" class="text-black/70 font-bold">· $2.65</span>
+        </button>
+      </div>
+
+      <div id="step-searching" class="hidden py-6 text-center flex flex-col items-center gap-3">
+        <div class="w-11 h-11 rounded-full border-4 border-white/10 animate-spin" style="border-top-color: var(--cv-lime);"></div>
+        <div class="text-sm font-bold">Buscando conductor disponible...</div>
+        <button onclick="openCancelModal()" class="px-5 py-2.5 rounded-xl bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold">Cancelar carrera</button>
+      </div>
+
+      <div id="step-assigned" class="hidden flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <span id="ride-stage-label" class="text-xs font-extrabold cv-text-lime uppercase tracking-wide">Conductor en camino</span>
+          <strong class="text-sm" id="assigned-price">$2.65</strong>
+        </div>
+
+        <div id="pickup-eta-box" class="px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs" style="background: linear-gradient(90deg, rgba(164, 249, 30, 0.16) 0%, rgba(164, 249, 30, 0.05) 100%); border: 1px solid rgba(164, 249, 30, 0.28);">
+          <span class="text-white/80">Tiempo estimado de llegada:</span>
+          <strong class="cv-text-lime" id="pickup-eta-text">Calculando...</strong>
+        </div>
+
+        <div class="p-3.5 rounded-2xl cv-surface-2 border flex items-center gap-3">
+          <img id="assigned-photo" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 shrink-0 border border-white/10" />
+          <div class="text-xs flex flex-col gap-0.5 min-w-0">
+            <div class="font-bold text-sm truncate" id="assigned-driver">-</div>
+            <div class="text-white/60 truncate" id="assigned-vehicle">-</div>
+            <div class="cv-text-lime font-semibold" id="assigned-payment">-</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="openChat()" class="py-3 rounded-2xl bg-white text-black font-bold text-xs text-center relative">
+            💬 Chat
+            <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full cv-btn-lime text-[10px] font-bold flex items-center justify-center">!</span>
+          </button>
+          <a id="call-btn" href="#" class="py-3 rounded-2xl cv-btn-lime font-bold text-xs text-center">📞 Llamar</a>
+          <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white font-bold text-xs text-center border border-white/10">WhatsApp</a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="requestDriverMedia('video')" class="py-3 rounded-2xl cv-surface-2 text-white text-xs font-bold border hover:border-[var(--cv-lime)] transition">
+            📹 Ver pedido
+          </button>
+          <button onclick="requestDriverMedia('audio')" class="py-3 rounded-2xl cv-surface-2 text-white text-xs font-bold border hover:border-[var(--cv-lime)] transition">
+            🎙️ Audio en vivo
+          </button>
+        </div>
+
+        <div id="passenger-media-status" class="hidden text-center text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl py-2"></div>
+
+        <div id="passenger-video-wrap" class="hidden relative rounded-2xl overflow-hidden border border-[var(--cv-lime)]/50 bg-black">
+          <video id="remote-video" autoplay playsinline class="w-full h-48 object-cover"></video>
+          <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> COMPRA EN VIVO
+          </div>
+          <button onclick="hangupPassengerMedia()" class="absolute bottom-2 right-2 px-3 py-1 rounded-xl bg-black/75 text-white text-[10px] font-bold border border-white/20">
+            Cerrar
+          </button>
+        </div>
+        <audio id="passenger-remote-audio" autoplay playsinline class="hidden"></audio>
+
+        <button onclick="openCancelModal()" class="w-full py-2.5 rounded-2xl bg-red-500/15 border border-red-500/25 text-xs text-red-400 font-bold">
+          Cancelar carrera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cancel-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="w-full max-w-sm cv-surface border rounded-3xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <strong class="text-base text-white">¿Por qué cancelas?</strong>
+        <button onclick="closeCancelModal()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div class="flex flex-col gap-2 text-xs">
+        <button onclick="selectCancelReason('El conductor tarda demasiado o no se mueve')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">El conductor tarda demasiado o no se mueve</button>
+        <button onclick="selectCancelReason('Cambié de planes / Ya no necesito el viaje')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">Cambié de planes / Ya no necesito el viaje</button>
+        <button onclick="selectCancelReason('Acordé otro transporte o me equivoqué de destino')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">Acordé otro transporte o me equivoqué de destino</button>
+      </div>
+      <p id="cancel-error" class="hidden text-xs text-red-400 font-medium">Elige un motivo para confirmar.</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeCancelModal()" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold">Volver</button>
+        <button onclick="confirmCancelRide()" class="py-3 rounded-2xl bg-red-500 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chat-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="w-full max-w-sm h-[520px] cv-surface border rounded-3xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm" id="chat-title">Chat con conductor</div>
+          <div class="text-[10px] cv-text-lime">En vivo por la web</div>
+        </div>
+        <button onclick="closeChat()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2 text-xs">
+        <div class="text-center text-white/35 my-auto">Escribe un mensaje para coordinar el punto exacto.</div>
+      </div>
+      <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-white/10 flex gap-2">
+        <input id="chat-input" type="text" placeholder="Escribe un mensaje..." autocomplete="off" class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs cv-focus text-white" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl cv-btn-lime font-bold text-xs">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const MAPS_KEY = 'AIzaSyB__NEBREyhJOL5zxBb-hD94VgZYNmd--g';
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
+      authDomain: 'haaru-d3516.firebaseapp.com',
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
+      projectId: 'haaru-d3516',
+      appId: '1:824924470805:web:8afec2047325d53f58581c'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const ridesRef = db.ref('rides');
+    const driversRef = db.ref('drivers');
+    const ACTIVE_RIDE_KEY = 'destinosven_active_ride_passenger';
+
+    const RATE_BS = 50;
+    const FARES = {
+      moto: { base: 1.20, perKm: 0.35, icon: '🏍️' },
+      carro: { base: 2.00, perKm: 0.65, icon: '🚗' },
+      camioneta: { base: 3.20, perKm: 0.95, icon: '🚙' }
+    };
+    const DEFAULT_CENTER = { lat: 7.8548, lng: -72.1816 };
+    const darkStyle = [
+      { elementType: 'geometry', stylers: [{ color: '#141619' }] },
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#141619' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#8a94a6' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#252932' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0b0e14' }] },
+      { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] }
+    ];
+
+    let map, trafficLayer, trafficVisible = true, userMarker, destMarker, activeDriverMarker, routeLine, geocoder;
+    let driverMarkers = {};
+    let originCoords = DEFAULT_CENTER, destPlace = null, distanceKm = 1.0, durationMin = 4, selectedVehicle = 'carro';
+    let activeRideId = null, activeListener = null, chatListener = null, acTimer = null, lastPickupEtaFetch = 0;
+    let selectedCancelReason = '';
+
+    let pPc = null, pStream = null, webrtcWatchRef = null;
+    const pRtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+
+    function approxKm(a, b) {
+      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * 1.35;
+    }
+
+    function toggleTraffic() {
+      trafficVisible = !trafficVisible;
+      if (trafficLayer) trafficLayer.setMap(trafficVisible ? map : null);
+      const btn = document.getElementById('btn-traffic');
+      btn.textContent = trafficVisible ? 'Tráfico ON' : 'Tráfico OFF';
+      btn.style.borderColor = trafficVisible ? 'rgba(164, 249, 30, 0.45)' : '';
+      btn.classList.toggle('text-white/50', !trafficVisible);
+      btn.classList.toggle('cv-text-lime', trafficVisible);
+    }
+
+    function clearDest() {
+      document.getElementById('input-dest').value = '';
+      document.getElementById('btn-clear-dest').classList.add('hidden');
+      document.getElementById('dest-suggestions').classList.add('hidden');
+      if (destMarker) { destMarker.setMap(null); destMarker = null; }
+      if (routeLine) routeLine.setPath([]);
+      document.getElementById('route-pill').classList.add('hidden');
+      document.getElementById('trip-eta-bar').classList.add('hidden');
+      destPlace = null; distanceKm = 1.0; durationMin = 4;
+      updatePrices();
+    }
+
+    function onDestType(val) {
+      document.getElementById('btn-clear-dest').classList.toggle('hidden', !val);
+      const box = document.getElementById('dest-suggestions');
+      clearTimeout(acTimer);
+      if (!val || val.trim().length < 2) { box.classList.add('hidden'); return; }
+      acTimer = setTimeout(() => fetchSuggestions(val.trim()), 280);
+    }
+
+    async function fetchSuggestions(query) {
+      const box = document.getElementById('dest-suggestions');
+      try {
+        const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': MAPS_KEY },
+          body: JSON.stringify({
+            input: query, includedRegionCodes: ['ve'], languageCode: 'es',
+            locationBias: { circle: { center: { latitude: originCoords.lat, longitude: originCoords.lng }, radius: 40000.0 } }
+          })
+        });
+        const data = await res.json();
+        const items = (data.suggestions || []).filter(s => s.placePrediction);
+        if (!items.length) { box.classList.add('hidden'); return; }
+        box.innerHTML = items.slice(0, 6).map(s => {
+          const p = s.placePrediction;
+          const main = (p.structuredFormat?.mainText?.text || p.text?.text || '').replace(/"/g, '&quot;');
+          const sec = (p.structuredFormat?.secondaryText?.text || '').replace(/"/g, '&quot;');
+          return `<button type="button" onclick="selectSuggestion('${p.placeId}', '${main.replace(/'/g, "\\'")}', '${sec.replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 border-b border-white/5 last:border-b-0 flex flex-col"><span class="text-xs font-semibold text-white">${main}</span>${sec ? `<span class="text-[10px] text-white/50 truncate">${sec}</span>` : ''}</button>`;
+        }).join('');
+        box.classList.remove('hidden');
+      } catch (e) { box.classList.add('hidden'); }
+    }
+
+    async function selectSuggestion(placeId, mainText, secText) {
+      document.getElementById('dest-suggestions').classList.add('hidden');
+      const label = secText ? `${mainText}, ${secText}` : mainText;
+      document.getElementById('input-dest').value = label;
+      try {
+        const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+          headers: { 'X-Goog-Api-Key': MAPS_KEY, 'X-Goog-FieldMask': 'location,formattedAddress' }
+        });
+        const data = await res.json();
+        if (data.location) { setDest({ lat: data.location.latitude, lng: data.location.longitude }, data.formattedAddress || label); return; }
+      } catch (e) {}
+      searchDestManual();
+    }
+
+    function searchDestManual() {
+      const q = document.getElementById('input-dest').value.trim();
+      if (!q || !geocoder) return;
+      document.getElementById('dest-suggestions').classList.add('hidden');
+      geocoder.geocode({ address: q + ', Táchira, Venezuela' }, (res, st) => {
+        if (st === 'OK' && res[0]) setDest({ lat: res[0].geometry.location.lat(), lng: res[0].geometry.location.lng() }, res[0].formatted_address);
+      });
+    }
+
+    function setDest(latLng, label = '') {
+      destPlace = typeof latLng.lat === 'function' ? { lat: latLng.lat(), lng: latLng.lng() } : { lat: latLng.lat, lng: latLng.lng };
+      if (!destMarker) destMarker = new google.maps.Marker({ map, label: 'B' });
+      destMarker.setPosition(destPlace);
+      if (label) document.getElementById('input-dest').value = label;
+      document.getElementById('btn-clear-dest').classList.remove('hidden');
+      if (map) { const bounds = new google.maps.LatLngBounds(); bounds.extend(originCoords); bounds.extend(destPlace); map.fitBounds(bounds, 60); }
+      calcRouteNewAPI();
+    }
+
+    window.initMap = function () {
+      map = new google.maps.Map(document.getElementById('map'), { center: DEFAULT_CENTER, zoom: 15, styles: darkStyle, disableDefaultUI: true, gestureHandling: 'greedy' });
+      trafficLayer = new google.maps.TrafficLayer(); trafficLayer.setMap(map);
+      geocoder = new google.maps.Geocoder();
+      userMarker = new google.maps.Marker({ position: DEFAULT_CENTER, map, title: 'Tú' });
+      routeLine = new google.maps.Polyline({ map, strokeColor: '#A4F91E', strokeWeight: 5, strokeOpacity: 0.92 });
+      map.addListener('click', (e) => setDest(e.latLng));
+      centerGPS(); listenLiveDrivers(); restoreActiveRide();
+    };
+
+    function listenLiveDrivers() {
+      driversRef.on('value', (snap) => {
+        const val = snap.val() || {};
+        const counts = { moto: 0, carro: 0, camioneta: 0 };
+        let totalOnline = 0; const seen = {};
+        Object.entries(val).forEach(([id, d]) => {
+          if (!d.online || !d.approved || !d.lat || !d.lng) return;
+          seen[id] = true; totalOnline++;
+          if (counts[d.vtype] !== undefined) counts[d.vtype]++;
+          if (!driverMarkers[id]) {
+            driverMarkers[id] = new google.maps.Marker({ map, position: { lat: d.lat, lng: d.lng }, label: { text: FARES[d.vtype]?.icon || '🚗', fontSize: '18px' }, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 } });
+          } else driverMarkers[id].setPosition({ lat: d.lat, lng: d.lng });
+        });
+        Object.keys(driverMarkers).forEach((id) => { if (!seen[id]) { driverMarkers[id].setMap(null); delete driverMarkers[id]; } });
+        document.getElementById('nearby-count').textContent = totalOnline;
+        document.getElementById('cnt-moto').textContent = `${counts.moto} en línea`;
+        document.getElementById('cnt-carro').textContent = `${counts.carro} en línea`;
+        document.getElementById('cnt-camioneta').textContent = `${counts.camioneta} en línea`;
+      });
+    }
+
+    function centerGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        originCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        document.getElementById('gps-dot').style.background = 'var(--cv-lime)';
+        document.getElementById('gps-status').textContent = 'GPS activo';
+        if (map) { map.panTo(originCoords); map.setZoom(15); userMarker.setPosition(originCoords); }
+        if (geocoder) geocoder.geocode({ location: originCoords }, (res, st) => { if (st === 'OK' && res[0]) document.getElementById('input-origin').value = res[0].formatted_address; });
+        if (destPlace) calcRouteNewAPI();
+      }, () => { document.getElementById('gps-status').textContent = 'Sin GPS'; }, { enableHighAccuracy: true });
+    }
+
+    async function calcRouteNewAPI() {
+      if (!destPlace) return;
+      const pill = document.getElementById('route-pill');
+      const etaBar = document.getElementById('trip-eta-bar');
+      try {
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': MAPS_KEY, 'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline' },
+          body: JSON.stringify({ origin: { location: { latLng: { latitude: originCoords.lat, longitude: originCoords.lng } } }, destination: { location: { latLng: { latitude: destPlace.lat, longitude: destPlace.lng } } }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE' })
+        });
+        const data = await res.json();
+        const route = data.routes && data.routes[0];
+        if (route) {
+          distanceKm = Math.max(0.5, route.distanceMeters / 1000);
+          durationMin = Math.max(1, Math.round(parseInt(route.duration || '60s', 10) / 60));
+          pill.textContent = `${distanceKm.toFixed(1)} km · ~${durationMin} min`;
+          document.getElementById('trip-eta-text').textContent = `${durationMin} min · ${distanceKm.toFixed(1)} km`;
+          etaBar.classList.remove('hidden'); etaBar.classList.add('flex');
+          if (route.polyline?.encodedPolyline && google.maps.geometry) routeLine.setPath(google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline));
+          else routeLine.setPath([originCoords, destPlace]);
+          pill.classList.remove('hidden'); updatePrices(); return;
+        }
+      } catch (e) {}
+      distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
+      durationMin = Math.max(2, Math.round(distanceKm * 2.5));
+      routeLine.setPath([originCoords, destPlace]);
+      pill.textContent = `~${distanceKm.toFixed(1)} km · ~${durationMin} min`;
+      document.getElementById('trip-eta-text').textContent = `~${durationMin} min · ${distanceKm.toFixed(1)} km`;
+      etaBar.classList.remove('hidden'); etaBar.classList.add('flex');
+      pill.classList.remove('hidden'); updatePrices();
+    }
+
+    async function updatePickupEta(driverLat, driverLng, vtype) {
+      if (!driverLat || !driverLng || !map) return;
+      const pos = { lat: driverLat, lng: driverLng };
+      if (!activeDriverMarker) activeDriverMarker = new google.maps.Marker({ map, position: pos, label: { text: FARES[vtype]?.icon || '🚗', fontSize: '22px' }, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 } });
+      else activeDriverMarker.setPosition(pos);
+      if (Date.now() - lastPickupEtaFetch < 12000) return;
+      lastPickupEtaFetch = Date.now();
+      const km = approxKm(pos, originCoords);
+      document.getElementById('pickup-eta-text').textContent = `~${Math.max(1, Math.round(km * 2.5))} min (${km.toFixed(1)} km)`;
+    }
+
+    function getPrice(t) { const f = FARES[t]; return Math.max(f.base, f.base + distanceKm * f.perKm); }
+    function updatePrices() {
+      ['moto', 'carro', 'camioneta'].forEach(t => { document.getElementById(`price-${t}`).textContent = `$${getPrice(t).toFixed(2)}`; });
+      const total = getPrice(selectedVehicle);
+      document.getElementById('cta-total').textContent = `· $${total.toFixed(2)} (Bs ${(total * RATE_BS).toFixed(0)})`;
+    }
+    function selectVehicle(t) {
+      selectedVehicle = t;
+      ['moto', 'carro', 'camioneta'].forEach(k => {
+        const el = document.getElementById(`veh-${k}`);
+        el.className = k === t ? 'p-3 rounded-2xl cv-veh-active text-left transition' : 'p-3 rounded-2xl border cv-surface-2 text-left transition';
+      });
+      updatePrices();
+    }
+
+    function attachRideListener(rideId) {
+      activeRideId = rideId;
+      localStorage.setItem(ACTIVE_RIDE_KEY, rideId);
+      listenChat(rideId);
+      watchWebRTC(rideId);
+      const ref = ridesRef.child(rideId);
+      if (activeListener) ref.off('value', activeListener);
+      activeListener = ref.on('value', (snap) => {
+        const d = snap.val();
+        if (!d) { resetRideUI(); return; }
+        if (d.status === 'searching') {
+          document.getElementById('step-booking').classList.add('hidden');
+          document.getElementById('step-assigned').classList.add('hidden');
+          document.getElementById('step-searching').classList.remove('hidden');
+        } else if (d.status === 'assigned' || d.status === 'in_progress') {
+          document.getElementById('step-booking').classList.add('hidden');
+          document.getElementById('step-searching').classList.add('hidden');
+          document.getElementById('step-assigned').classList.remove('hidden'); document.getElementById('step-assigned').classList.add('flex');
+          document.getElementById('ride-stage-label').textContent = d.status === 'in_progress' ? `Viaje en curso (${d.eta || ''})` : 'Conductor en camino';
+          document.getElementById('pickup-eta-box').classList.toggle('hidden', d.status === 'in_progress');
+          document.getElementById('assigned-price').textContent = `$${Number(d.total).toFixed(2)}`;
+          document.getElementById('assigned-driver').textContent = d.driverName || 'Conductor';
+          document.getElementById('assigned-vehicle').textContent = d.vehicleInfo || '';
+          document.getElementById('assigned-payment').textContent = d.pay;
+          if (d.driverPhoto) document.getElementById('assigned-photo').src = d.driverPhoto;
+          const phoneClean = (d.driverPhone || '').replace(/\D/g, '');
+          document.getElementById('call-btn').href = phoneClean ? `tel:${phoneClean}` : '#';
+          document.getElementById('wa-btn').href = phoneClean ? `https://wa.me/${phoneClean}` : '#';
+          if (d.status === 'assigned' && d.driverLat && d.driverLng) updatePickupEta(d.driverLat, d.driverLng, d.vehicleType || d.type);
+        } else if (d.status === 'completed' || d.status === 'cancelled') resetRideUI();
+      });
+    }
+
+    function restoreActiveRide() {
+      const savedId = localStorage.getItem(ACTIVE_RIDE_KEY);
+      if (!savedId) return;
+      ridesRef.child(savedId).once('value', (snap) => {
+        const d = snap.val();
+        if (d && (d.status === 'searching' || d.status === 'assigned' || d.status === 'in_progress')) attachRideListener(savedId);
+        else localStorage.removeItem(ACTIVE_RIDE_KEY);
+      });
+    }
+
+    function requestRide() {
+      const origin = document.getElementById('input-origin').value.trim() || 'Ubicación GPS';
+      const dest = document.getElementById('input-dest').value.trim();
+      if (!dest) return document.getElementById('input-dest').focus();
+      const ref = ridesRef.push();
+      ref.set({
+        origin, dest, total: Number(getPrice(selectedVehicle).toFixed(2)),
+        pay: document.getElementById('payment-method').value,
+        phone: document.getElementById('passenger-phone').value.trim(),
+        type: selectedVehicle, dist: `${distanceKm.toFixed(1)} km`, eta: `~${durationMin} min`,
+        lat: originCoords.lat, lng: originCoords.lng,
+        destLat: destPlace ? destPlace.lat : null, destLng: destPlace ? destPlace.lng : null,
+        status: 'searching', createdAt: Date.now()
+      });
+      attachRideListener(ref.key);
+    }
+
+    function requestDriverMedia(mode) {
+      if (!activeRideId) return;
+      const st = document.getElementById('passenger-media-status');
+      st.textContent = mode === 'video' ? 'Solicitando cámara al conductor...' : 'Solicitando llamada de audio...';
+      st.classList.remove('hidden');
+      ridesRef.child(activeRideId).child('mediaRequest').set({ mode, status: 'pending', ts: Date.now() });
+    }
+
+    function watchWebRTC(rideId) {
+      if (webrtcWatchRef) webrtcWatchRef.off();
+      webrtcWatchRef = ridesRef.child(rideId).child('webrtc');
+      ridesRef.child(rideId).child('mediaRequest').on('value', (snap) => {
+        const r = snap.val();
+        const st = document.getElementById('passenger-media-status');
+        if (r && r.status === 'rejected') {
+          st.textContent = 'El conductor no activó la cámara/audio en este momento.';
+          setTimeout(() => st.classList.add('hidden'), 3500);
+        }
+      });
+      webrtcWatchRef.on('value', async (snap) => {
+        const data = snap.val();
+        if (!data || !data.active || !data.offer) { if (pPc) hangupPassengerMedia(false); return; }
+        if (pPc) return;
+        document.getElementById('passenger-media-status').classList.add('hidden');
+        try {
+          pStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+          pPc = new RTCPeerConnection(pRtcConfig);
+          if (pStream) pStream.getTracks().forEach(t => pPc.addTrack(t, pStream));
+          pPc.ontrack = (ev) => {
+            if (data.mode === 'video') {
+              document.getElementById('remote-video').srcObject = ev.streams[0];
+              document.getElementById('passenger-video-wrap').classList.remove('hidden');
+            } else {
+              document.getElementById('passenger-remote-audio').srcObject = ev.streams[0];
+              const st = document.getElementById('passenger-media-status');
+              st.textContent = '🎙️ Audio en vivo conectado con el conductor';
+              st.classList.remove('hidden');
+            }
+          };
+          pPc.onicecandidate = (ev) => { if (ev.candidate) webrtcWatchRef.child('passengerCandidates').push(ev.candidate.toJSON()); };
+          await pPc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          const answer = await pPc.createAnswer();
+          await pPc.setLocalDescription(answer);
+          await webrtcWatchRef.child('answer').set({ type: answer.type, sdp: answer.sdp });
+          webrtcWatchRef.child('driverCandidates').on('child_added', async (cSnap) => {
+            const c = cSnap.val();
+            if (c && pPc) await pPc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          });
+        } catch (e) { hangupPassengerMedia(false); }
+      });
+    }
+
+    function hangupPassengerMedia(clearDb = true) {
+      if (pStream) { pStream.getTracks().forEach(t => t.stop()); pStream = null; }
+      if (pPc) { pPc.close(); pPc = null; }
+      document.getElementById('passenger-video-wrap').classList.add('hidden');
+      document.getElementById('passenger-media-status').classList.add('hidden');
+      if (clearDb && activeRideId) ridesRef.child(activeRideId).child('webrtc').remove();
+    }
+
+    function openCancelModal() { selectedCancelReason = ''; document.getElementById('cancel-error').classList.add('hidden'); const m = document.getElementById('cancel-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCancelModal() { const m = document.getElementById('cancel-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function selectCancelReason(reason) {
+      selectedCancelReason = reason;
+      document.querySelectorAll('.cancel-opt').forEach(btn => {
+        btn.className = btn.textContent.trim() === reason
+          ? 'cancel-opt text-left p-3.5 rounded-2xl bg-red-500/20 border-2 border-red-400 text-white font-semibold transition'
+          : 'cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 text-white/70 transition';
+      });
+    }
+    function confirmCancelRide() {
+      if (!selectedCancelReason) return document.getElementById('cancel-error').classList.remove('hidden');
+      if (activeRideId) ridesRef.child(activeRideId).update({ status: 'cancelled', cancelledBy: 'passenger', cancelReason: selectedCancelReason, cancelledAt: Date.now() });
+      closeCancelModal(); resetRideUI();
+    }
+    function resetRideUI() {
+      hangupPassengerMedia(false);
+      if (activeRideId) { if (activeListener) ridesRef.child(activeRideId).off('value', activeListener); if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener); }
+      localStorage.removeItem(ACTIVE_RIDE_KEY); activeRideId = null;
+      if (activeDriverMarker) { activeDriverMarker.setMap(null); activeDriverMarker = null; }
+      closeChat();
+      document.getElementById('step-searching').classList.add('hidden');
+      document.getElementById('step-assigned').classList.add('hidden'); document.getElementById('step-assigned').classList.remove('flex');
+      document.getElementById('step-booking').classList.remove('hidden');
+    }
+    function openChat() { document.getElementById('chat-badge').classList.add('hidden'); const m = document.getElementById('chat-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeChat() { const m = document.getElementById('chat-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function listenChat(rideId) {
+      if (chatListener) ridesRef.child(rideId).child('chat').off('value', chatListener);
+      chatListener = ridesRef.child(rideId).child('chat').on('value', (snap) => {
+        const val = snap.val(); const box = document.getElementById('chat-messages');
+        if (!val) { box.innerHTML = '<div class="text-center text-white/35 my-auto">Escribe un mensaje para coordinar el punto exacto.</div>'; return; }
+        const items = Object.values(val); const last = items[items.length - 1];
+        if (last && last.sender === 'driver' && document.getElementById('chat-modal').classList.contains('hidden')) document.getElementById('chat-badge').classList.remove('hidden');
+        box.innerHTML = items.map(msg => `<div class="max-w-[82%] px-3 py-2 rounded-2xl ${msg.sender === 'passenger' ? 'self-end cv-btn-lime font-medium' : 'self-start bg-white/10 text-white'}">${msg.text}</div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+    function sendChatMessage(e) {
+      e.preventDefault(); if (!activeRideId) return;
+      const inp = document.getElementById('chat-input'); const text = inp.value.trim(); if (!text) return;
+      ridesRef.child(activeRideId).child('chat').push({ sender: 'passenger', text, ts: Date.now() }); inp.value = '';
+    }
+
+    updatePrices();
+    const s = document.createElement('script'); s.async = true; s.defer = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=geometry&callback=initMap`;
+    document.body.appendChild(s);
+  </script>
+</body>
+</html>
