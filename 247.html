@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24/7 Farmacia & Conveniencia — CorderoVoy</title>
+  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #0c0e0b; color: #f5f5f5; }
+    .cv-lime { background: #A4F91E; color: #0d1208; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-[#121611]/95 backdrop-blur border-b border-white/10 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold">← Inicio</a>
+        <div class="font-extrabold text-base text-[#A4F91E]">24/7 <span class="text-white/70 text-xs font-medium">• CorderoVoy</span></div>
+      </div>
+      <input id="searchInput" type="text" placeholder="Buscar medicamento, marca o SKU..." class="flex-1 max-w-md bg-black/50 border border-white/15 rounded-full px-4 py-2 text-xs outline-none focus:border-[#A4F91E]" />
+      <div class="flex items-center gap-2">
+        <select id="currencySelect" class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold">
+          <option value="USD" class="bg-[#151914]">USD ($)</option>
+          <option value="VES" class="bg-[#151914]">Bs. (VES)</option>
+          <option value="COP" class="bg-[#151914]">COP ($)</option>
+        </select>
+        <button onclick="toggleCart()" class="cv-lime px-4 py-2 rounded-xl text-xs font-extrabold">Carrito (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+  </main>
+
+  <aside id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/75 flex justify-end">
+    <div class="w-full max-w-md bg-[#151914] h-full border-l border-white/10 p-5 flex flex-col gap-3 overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="font-extrabold text-base">Pedido 24/7 · Carrera CorderoVoy</h2>
+        <button onclick="toggleCart()" class="text-white/60 text-lg">✕</button>
+      </div>
+      <div id="cartItems" class="flex-1 space-y-2 text-xs"></div>
+      <input id="custName" type="text" placeholder="Tu nombre *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
+      <input id="custPhone" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
+      <input id="custAddress" type="text" placeholder="Dirección exacta en Cordero *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
+      <div class="flex justify-between font-extrabold text-sm pt-2 border-t border-white/10">
+        <span>Total (+ envío moto)</span>
+        <span id="cartTotal" class="text-[#A4F91E]">$0.00</span>
+      </div>
+      <button onclick="dispatchOrderToCorderoVoy()" class="cv-lime w-full py-3.5 rounded-2xl font-extrabold text-sm">
+        Generar carrera para motorizado CorderoVoy
+      </button>
+    </div>
+  </aside>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
+      authDomain: 'haaru-d3516.firebaseapp.com',
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
+      projectId: 'haaru-d3516',
+      appId: '1:824924470805:web:8afec2047325d53f58581c'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const ridesRef = firebase.database().ref('rides');
+
+    const DB_KEY = 'tienda_247_productos';
+    const CONFIG_KEY = 'tienda_247_config';
+    let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || { vesRate: 60, copRate: 4200, shippingUsd: 1.5, whatsapp: '584129315743' };
+    let products = JSON.parse(localStorage.getItem(DB_KEY));
+    if (!products || !products.length) {
+      products = [
+        { id: '1', sku: 'FT-001', name: 'Acetaminofén 500mg', brand: 'Calox', presentation: 'Caja x 20', category: 'Medicamentos', priceUsd: 2.5, priceVes: 150, priceCop: 10500, stock: 20, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80' },
+        { id: '2', sku: 'FT-002', name: 'Ibuprofeno 400mg', brand: 'Leti', presentation: 'Blíster x 10', category: 'Medicamentos', priceUsd: 3.2, priceVes: 192, priceCop: 13440, stock: 15, image: 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400&q=80' }
+      ];
+    }
+    let cart = [], currency = 'USD';
+
+    function fmt(usd, ves, cop) {
+      if (currency === 'VES') return `Bs. ${Number(ves ?? usd * config.vesRate).toFixed(2)}`;
+      if (currency === 'COP') return `COP $${Math.round(cop ?? usd * config.copRate).toLocaleString('es-CO')}`;
+      return `$${Number(usd).toFixed(2)}`;
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const list = products.filter(p => !q || [p.name, p.brand, p.sku, p.category].some(f => (f || '').toLowerCase().includes(q)));
+      document.getElementById('productGrid').innerHTML = list.map(p => `
+        <div class="bg-[#151914] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+          <img src="${p.image || 'https://placehold.co/300x300?text=24/7'}" class="aspect-square object-cover bg-black/40" />
+          <div class="p-3 flex flex-col flex-1 gap-1">
+            <div class="text-[10px] text-[#A4F91E] font-bold uppercase">${p.category || 'Farmacia'}</div>
+            <div class="font-bold text-sm leading-snug">${p.name}</div>
+            <div class="text-[11px] text-white/50">${p.brand || ''} · ${p.presentation || ''}</div>
+            <div class="mt-auto pt-2 flex items-center justify-between">
+              <strong class="text-sm text-white">${fmt(p.priceUsd, p.priceVes, p.priceCop)}</strong>
+              <button onclick="addCart('${p.id}')" class="cv-lime px-3 py-1.5 rounded-xl text-xs font-extrabold">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addCart(id) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      const ex = cart.find(x => x.id === id);
+      if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+      updateCart();
+    }
+    function updateCart() {
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const sub = cart.reduce((s, i) => s + i.priceUsd * i.qty, 0);
+      const total = sub + (cart.length ? Number(config.shippingUsd) : 0);
+      document.getElementById('cartTotal').textContent = fmt(total);
+      document.getElementById('cartItems').innerHTML = cart.map(i => `<div class="flex justify-between bg-black/40 p-2.5 rounded-xl"><span>${i.qty}x ${i.name}</span><strong>${fmt(i.priceUsd * i.qty)}</strong></div>`).join('');
+    }
+    function toggleCart() { document.getElementById('cartDrawer').classList.toggle('hidden'); }
+
+    function dispatchOrderToCorderoVoy() {
+      if (!cart.length) return alert('Carrito vacío.');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!name || !address) return alert('Indica nombre y dirección.');
+      const sub = cart.reduce((s, i) => s + i.priceUsd * i.qty, 0);
+      const total = Number((sub + Number(config.shippingUsd)).toFixed(2));
+      const summary = cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const ref = ridesRef.push();
+      ref.set({
+        origin: 'Farmacia 24/7 (Cordero)', dest: `${address} — ${name}`,
+        total, pay: `Tienda 24/7 (${currency})`, phone, type: 'moto',
+        dist: 'Mandado 24/7', eta: summary, status: 'searching', createdAt: Date.now()
+      });
+      alert('¡Pedido enviado! Un motorizado CorderoVoy lo verá en su consola.');
+      cart = []; updateCart(); toggleCart();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('currencySelect').addEventListener('change', e => { currency = e.target.value; render(); updateCart(); });
+    render(); updateCart();
+  </script>
+</body>
+</html>
