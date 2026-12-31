@@ -1,0 +1,13 @@
+{
+  "name": "CorderoVoy",
+  "short_name": "CorderoVoy",
+  "description": "Movilidad, mandados y farmacia 24/7 en Cordero, Táchira.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#A4F91E",
+  "icons": [
+    { "src": "icono_CorderoVoy.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono_CorderoVoy.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
