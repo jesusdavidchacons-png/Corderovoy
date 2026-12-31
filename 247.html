@@ -2,56 +2,222 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24/7 Farmacia & Conveniencia — CorderoVoy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>24/7 Farmacia & Conveniencia | CorderoVoy</title>
+  <meta name="theme-color" content="#0046AD" />
   <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    * { font-family: 'Inter', sans-serif; }
-    body { background: #0c0e0b; color: #f5f5f5; }
-    .cv-lime { background: #A4F91E; color: #0d1208; }
+    :root {
+      --ft-blue: #0046AD;
+      --ft-blue-dark: #003380;
+      --ft-blue-light: #EBF2FC;
+      --ft-green: #00A650;
+      --cv-lime: #A4F91E;
+    }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #F4F6F9; color: #1E293B; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ft-shadow { box-shadow: 0 2px 10px rgba(0, 70, 173, 0.08); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-30 bg-[#121611]/95 backdrop-blur border-b border-white/10 px-4 py-3">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <a href="index.html" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold">← Inicio</a>
-        <div class="font-extrabold text-base text-[#A4F91E]">24/7 <span class="text-white/70 text-xs font-medium">• CorderoVoy</span></div>
-      </div>
-      <input id="searchInput" type="text" placeholder="Buscar medicamento, marca o SKU..." class="flex-1 max-w-md bg-black/50 border border-white/15 rounded-full px-4 py-2 text-xs outline-none focus:border-[#A4F91E]" />
+
+  <!-- TOPBAR DE UBICACIÓN Y TASAS -->
+  <div class="bg-[#003380] text-white text-[11px] py-1.5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <select id="currencySelect" class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold">
-          <option value="USD" class="bg-[#151914]">USD ($)</option>
-          <option value="VES" class="bg-[#151914]">Bs. (VES)</option>
-          <option value="COP" class="bg-[#151914]">COP ($)</option>
-        </select>
-        <button onclick="toggleCart()" class="cv-lime px-4 py-2 rounded-xl text-xs font-extrabold">Carrito (<span id="cartCount">0</span>)</button>
+        <i class="fa-solid fa-location-dot text-[#A4F91E]"></i>
+        <span>Entregando en <strong>Cordero, Táchira</strong> · Motorizados <strong>CorderoVoy</strong></span>
       </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline opacity-85">
+          1$ = <strong id="top-ves">60.00</strong> Bs · <strong id="top-cop">4,200</strong> COP
+        </span>
+        <a href="index.html" class="hover:underline opacity-90">← Inicio</a>
+        <a href="admin247.html" class="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded font-semibold">Admin 24/7</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER PRINCIPAL ESTILO FARMATODO -->
+  <header class="bg-[#0046AD] text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 md:gap-6">
+      <!-- Logo 24/7 -->
+      <a href="farmacia247.html" class="flex items-center gap-2 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-white text-[#0046AD] font-extrabold text-sm flex items-center justify-center shadow">
+          24/7
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <div class="font-extrabold text-lg tracking-tight">Farmacia 24/7</div>
+          <div class="text-[10px] text-[#A4F91E] font-bold tracking-wider uppercase">by CorderoVoy</div>
+        </div>
+      </a>
+
+      <!-- Buscador grande blanco estilo Farmatodo -->
+      <div class="flex-1 relative">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="¿Qué buscas hoy? (medicamento, principio activo, marca, SKU...)"
+          class="w-full bg-white text-slate-900 placeholder-slate-400 rounded-full py-2.5 pl-4 pr-11 text-sm outline-none focus:ring-4 focus:ring-blue-300/40 shadow-inner"
+        />
+        <button class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#0046AD] text-white flex items-center justify-center">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Selector de Moneda + Carrito -->
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="currencySelect" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-full px-3 py-2 text-xs font-bold outline-none cursor-pointer">
+          <option value="USD" class="text-slate-900">🇺🇸 USD ($)</option>
+          <option value="VES" class="text-slate-900">🇻🇪 Bs.</option>
+          <option value="COP" class="text-slate-900">🇨🇴 COP</option>
+        </select>
+
+        <button onclick="toggleCart()" class="relative bg-white text-[#0046AD] hover:bg-blue-50 font-extrabold text-xs px-4 py-2 rounded-full flex items-center gap-2 shadow transition active:scale-95">
+          <i class="fa-solid fa-cart-shopping text-sm"></i>
+          <span class="hidden md:inline" id="headerCartTotal">$0.00</span>
+          <span id="cartCount" class="absolute -top-1.5 -right-1.5 bg-[#00A650] text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE CATEGORÍAS -->
+    <div class="bg-white text-slate-700 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryBar"></div>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
-    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-6">
+
+    <!-- Banner Principal estilo Farmatodo -->
+    <section class="rounded-2xl overflow-hidden bg-gradient-to-r from-[#0046AD] via-[#0057D8] to-[#0070F3] text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-md">
+      <div class="space-y-2 max-w-xl">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-bold">
+          <i class="fa-solid fa-motorcycle text-[#A4F91E]"></i> Delivery en minutos por CorderoVoy
+        </span>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
+          Salud, cuidado personal y conveniencia, 24/7 en la puerta de tu casa.
+        </h1>
+        <p class="text-xs md:text-sm text-blue-100">
+          Precios actualizados en <strong>Dólares, Bolívares y Pesos Colombianos</strong>. Pide y recibe con verificación en vivo.
+        </p>
+      </div>
+      <div class="hidden md:flex items-center gap-3 bg-white/10 border border-white/20 rounded-2xl p-4 text-xs">
+        <i class="fa-solid fa-video text-2xl text-[#A4F91E]"></i>
+        <div>
+          <div class="font-bold">Compra transparente</div>
+          <div class="text-blue-100">Puedes ver tu pedido por cámara<br/>antes de que el motorizado salga.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Orden y Conteo -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900" id="catalogTitle">Todos los productos</h2>
+        <p class="text-xs text-slate-500" id="productCount">Cargando catálogo...</p>
+      </div>
+      <select id="sortSelect" class="bg-white border border-slate-200 rounded-full px-4 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#0046AD]">
+        <option value="default">Ordenar: Destacados</option>
+        <option value="priceAsc">Precio: Menor a mayor</option>
+        <option value="priceDesc">Precio: Mayor a menor</option>
+        <option value="name">Nombre: A - Z</option>
+      </select>
+    </div>
+
+    <!-- GRID DE PRODUCTOS ESTILO FARMATODO -->
+    <section id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></section>
+
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+      <i class="fa-solid fa-prescription-bottle-medical text-4xl text-slate-300 mb-3"></i>
+      <h3 class="font-bold text-slate-800">No encontramos ese producto</h3>
+      <p class="text-xs text-slate-500 mt-1">Intenta buscar por principio activo, marca o cambia de categoría.</p>
+    </div>
   </main>
 
-  <aside id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/75 flex justify-end">
-    <div class="w-full max-w-md bg-[#151914] h-full border-l border-white/10 p-5 flex flex-col gap-3 overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h2 class="font-extrabold text-base">Pedido 24/7 · Carrera CorderoVoy</h2>
-        <button onclick="toggleCart()" class="text-white/60 text-lg">✕</button>
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-8 py-6 px-4 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded bg-[#0046AD] text-white font-extrabold text-[10px] flex items-center justify-center">24/7</span>
+        <span><strong>Farmacia 24/7</strong> · Cordero, Táchira</span>
       </div>
-      <div id="cartItems" class="flex-1 space-y-2 text-xs"></div>
-      <input id="custName" type="text" placeholder="Tu nombre *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
-      <input id="custPhone" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
-      <input id="custAddress" type="text" placeholder="Dirección exacta en Cordero *" class="bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 text-xs" />
-      <div class="flex justify-between font-extrabold text-sm pt-2 border-t border-white/10">
-        <span>Total (+ envío moto)</span>
-        <span id="cartTotal" class="text-[#A4F91E]">$0.00</span>
+      <span>Logística y despacho por <strong>CorderoVoy</strong></span>
+    </div>
+  </footer>
+
+  <!-- MODAL DETALLE DE PRODUCTO -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="relative bg-slate-50 p-6 flex items-center justify-center">
+        <button onclick="closeProductModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white shadow text-slate-600 flex items-center justify-center">✕</button>
+        <img id="mImg" src="" alt="" class="max-h-60 object-contain" />
       </div>
-      <button onclick="dispatchOrderToCorderoVoy()" class="cv-lime w-full py-3.5 rounded-2xl font-extrabold text-sm">
-        Generar carrera para motorizado CorderoVoy
+      <div class="p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="mCat" class="text-[11px] font-bold uppercase text-[#0046AD] bg-blue-50 px-2.5 py-0.5 rounded-full"></span>
+          <span id="mSku" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
+        <h3 id="mName" class="text-lg font-extrabold text-slate-900 leading-tight"></h3>
+        <p id="mMeta" class="text-xs text-slate-500"></p>
+        <p id="mDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div>
+            <div id="mPriceMain" class="text-2xl font-extrabold text-[#0046AD]"></div>
+            <div id="mPriceAlt" class="text-[11px] text-slate-500"></div>
+          </div>
+          <button id="mAddBtn" class="bg-[#0046AD] hover:bg-[#003380] text-white font-bold text-sm px-6 py-3 rounded-full shadow">
+            Agregar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARRITO LATERAL (DRAWER) -->
+  <div id="cartOverlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 bg-[#0046AD] text-white flex items-center justify-between">
+      <div>
+        <h3 class="font-extrabold text-base">Tu Carrito 24/7</h3>
+        <p class="text-[11px] text-blue-100">Despacho automático con motorizado CorderoVoy</p>
+      </div>
+      <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">✕</button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="custName" type="text" placeholder="Tu nombre *" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#0046AD]">
+        <input id="custPhone" type="tel" placeholder="WhatsApp *" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#0046AD]">
+      </div>
+      <input id="custAddress" type="text" placeholder="Dirección exacta en Cordero (sector, casa, ref.) *" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#0046AD]">
+      <select id="custPay" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-[#0046AD]">
+        <option value="Pago Móvil">Pago Móvil (Bs.)</option>
+        <option value="Efectivo USD">Efectivo ($ USD)</option>
+        <option value="Efectivo COP">Efectivo (Pesos COP)</option>
+        <option value="Binance / USDT">Binance / USDT</option>
+      </select>
+
+      <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-1">
+        <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="cSub">$0.00</span></div>
+        <div class="flex justify-between text-[#00A650] font-semibold"><span>🛵 Envío CorderoVoy</span><span id="cShip">$1.50</span></div>
+        <div class="flex justify-between font-extrabold text-slate-900 text-base pt-1.5 border-t border-slate-100">
+          <span>Total</span><span id="cTotal" class="text-[#0046AD]">$0.00</span>
+        </div>
+      </div>
+
+      <button onclick="checkoutCorderoVoy()" class="w-full bg-[#00A650] hover:bg-[#008f45] text-white font-extrabold py-3.5 rounded-full text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-95">
+        <i class="fa-solid fa-motorcycle"></i> Confirmar y pedir motorizado
       </button>
     </div>
   </aside>
@@ -67,82 +233,238 @@
       appId: '1:824924470805:web:8afec2047325d53f58581c'
     };
     firebase.initializeApp(firebaseConfig);
-    const ridesRef = firebase.database().ref('rides');
+    const db = firebase.database();
+    const productsRef = db.ref('farmacia247_productos');
+    const configRef = db.ref('farmacia247_config');
+    const ridesRef = db.ref('rides');
 
-    const DB_KEY = 'tienda_247_productos';
-    const CONFIG_KEY = 'tienda_247_config';
-    let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || { vesRate: 60, copRate: 4200, shippingUsd: 1.5, whatsapp: '584129315743' };
-    let products = JSON.parse(localStorage.getItem(DB_KEY));
-    if (!products || !products.length) {
-      products = [
-        { id: '1', sku: 'FT-001', name: 'Acetaminofén 500mg', brand: 'Calox', presentation: 'Caja x 20', category: 'Medicamentos', priceUsd: 2.5, priceVes: 150, priceCop: 10500, stock: 20, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80' },
-        { id: '2', sku: 'FT-002', name: 'Ibuprofeno 400mg', brand: 'Leti', presentation: 'Blíster x 10', category: 'Medicamentos', priceUsd: 3.2, priceVes: 192, priceCop: 13440, stock: 15, image: 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400&q=80' }
-      ];
-    }
-    let cart = [], currency = 'USD';
+    let config = { vesRate: 60, copRate: 4200, shippingUsd: 1.5, whatsapp: '584129315743' };
+    let products = [];
+    let cart = [];
+    let currentCategory = 'Todos';
+    let currentCurrency = 'USD';
+
+    const SAMPLE_PRODUCTS = [
+      { id: 'ft1', sku: '7591234001', name: 'Acetaminofén 500mg', active: 'Paracetamol', brand: 'Calox', presentation: 'Caja x 20 Tabletas', category: 'Medicamentos', priceUsd: 2.50, priceVes: 150, priceCop: 10500, stock: 30, recipe: false, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&q=80', description: 'Alivio rápido para el dolor leve a moderado y la fiebre.' },
+      { id: 'ft2', sku: '7591234002', name: 'Ibuprofeno 400mg', active: 'Ibuprofeno', brand: 'Leti', presentation: 'Blíster x 10 Cápsulas', category: 'Medicamentos', priceUsd: 3.20, priceVes: 192, priceCop: 13440, stock: 22, recipe: false, image: 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=500&q=80', description: 'Analgésico y antiinflamatorio.' },
+      { id: 'ft3', sku: '7591234003', name: 'Protector Solar FPS 50+', active: 'Filtro UVA/UVB', brand: 'La Roche-Posay', presentation: 'Envase 50 ml', category: 'Belleza', priceUsd: 24.00, priceVes: 1440, priceCop: 100800, stock: 8, recipe: false, image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&q=80', description: 'Protección solar facial de amplio espectro y toque seco.' },
+      { id: 'ft4', sku: '7591234004', name: 'Amoxicilina 500mg', active: 'Amoxicilina Trihidrato', brand: 'Genven', presentation: 'Caja x 12 Cápsulas', category: 'Medicamentos', priceUsd: 4.80, priceVes: 288, priceCop: 20160, stock: 14, recipe: true, image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=500&q=80', description: 'Antibiótico de amplio espectro. Requiere récipe médico.' },
+      { id: 'ft5', sku: '7591234005', name: 'Shampoo Hidratación Intensa', active: 'Keratina y Argán', brand: 'Pantene', presentation: 'Frasco 400 ml', category: 'Cuidado Personal', priceUsd: 6.50, priceVes: 390, priceCop: 27300, stock: 16, recipe: false, image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&q=80', description: 'Limpieza profunda e hidratación para el cabello.' },
+      { id: 'ft6', sku: '7591234006', name: 'Pañales Etapa 3', active: 'Ultra Absorbentes', brand: 'Pampers', presentation: 'Paquete x 36 Und', category: 'Bebé', priceUsd: 11.90, priceVes: 714, priceCop: 49980, stock: 10, recipe: false, image: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500&q=80', description: 'Hasta 12 horas de sequedad y cuidado para la piel del bebé.' }
+    ];
+
+    configRef.on('value', (snap) => {
+      if (snap.val()) config = { ...config, ...snap.val() };
+      document.getElementById('top-ves').textContent = Number(config.vesRate).toFixed(2);
+      document.getElementById('top-cop').textContent = Number(config.copRate).toLocaleString();
+      renderProducts();
+      updateCartUI();
+    });
+
+    productsRef.on('value', (snap) => {
+      const val = snap.val();
+      if (val && Object.keys(val).length) {
+        products = Object.entries(val).map(([id, p]) => ({ id, ...p }));
+      } else {
+        products = SAMPLE_PRODUCTS;
+      }
+      renderCategories();
+      renderProducts();
+    });
 
     function fmt(usd, ves, cop) {
-      if (currency === 'VES') return `Bs. ${Number(ves ?? usd * config.vesRate).toFixed(2)}`;
-      if (currency === 'COP') return `COP $${Math.round(cop ?? usd * config.copRate).toLocaleString('es-CO')}`;
+      if (currentCurrency === 'VES') {
+        const v = ves ?? (usd * config.vesRate);
+        return `Bs. ${Number(v).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      if (currentCurrency === 'COP') {
+        const c = cop ?? (usd * config.copRate);
+        return `COP $${Math.round(c).toLocaleString('es-CO')}`;
+      }
       return `$${Number(usd).toFixed(2)}`;
     }
 
-    function render() {
+    function renderCategories() {
+      const cats = ['Todos', ...new Set(products.map(p => p.category || 'Otros'))];
+      document.getElementById('categoryBar').innerHTML = cats.map(c => `
+        <button onclick="selectCategory('${c.replace(/'/g, "\\'")}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${currentCategory === c ? 'bg-[#0046AD] text-white' : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-[#0046AD]'}">
+          ${c}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(c) {
+      currentCategory = c;
+      document.getElementById('catalogTitle').textContent = c === 'Todos' ? 'Todos los productos' : c;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const list = products.filter(p => !q || [p.name, p.brand, p.sku, p.category].some(f => (f || '').toLowerCase().includes(q)));
-      document.getElementById('productGrid').innerHTML = list.map(p => `
-        <div class="bg-[#151914] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-          <img src="${p.image || 'https://placehold.co/300x300?text=24/7'}" class="aspect-square object-cover bg-black/40" />
-          <div class="p-3 flex flex-col flex-1 gap-1">
-            <div class="text-[10px] text-[#A4F91E] font-bold uppercase">${p.category || 'Farmacia'}</div>
-            <div class="font-bold text-sm leading-snug">${p.name}</div>
-            <div class="text-[11px] text-white/50">${p.brand || ''} · ${p.presentation || ''}</div>
-            <div class="mt-auto pt-2 flex items-center justify-between">
-              <strong class="text-sm text-white">${fmt(p.priceUsd, p.priceVes, p.priceCop)}</strong>
-              <button onclick="addCart('${p.id}')" class="cv-lime px-3 py-1.5 rounded-xl text-xs font-extrabold">+</button>
+      const sort = document.getElementById('sortSelect').value;
+
+      let list = products.filter(p => {
+        const matchCat = currentCategory === 'Todos' || (p.category || 'Otros') === currentCategory;
+        const matchQ = !q || [p.name, p.active, p.brand, p.sku, p.category, p.presentation].some(f => (f || '').toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+
+      if (sort === 'priceAsc') list.sort((a, b) => (a.priceUsd || 0) - (b.priceUsd || 0));
+      if (sort === 'priceDesc') list.sort((a, b) => (b.priceUsd || 0) - (a.priceUsd || 0));
+      if (sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      document.getElementById('productCount').textContent = `${list.length} producto${list.length !== 1 ? 's' : ''} disponible${list.length !== 1 ? 's' : ''}`;
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden ft-shadow hover:shadow-lg transition flex flex-col">
+          <button onclick="openProductModal('${p.id}')" class="relative aspect-square bg-white p-3 flex items-center justify-center overflow-hidden">
+            <img src="${p.image || 'https://placehold.co/350x350?text=24/7'}" alt="${p.name}" class="w-full h-full object-contain hover:scale-105 transition duration-300" />
+            ${p.recipe ? `<span class="absolute top-2 left-2 bg-rose-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Récipe</span>` : ''}
+            ${p.brand ? `<span class="absolute top-2 right-2 bg-slate-100 text-slate-600 text-[9px] font-bold px-2 py-0.5 rounded-full">${p.brand}</span>` : ''}
+          </button>
+          <div class="p-3 pt-1 flex flex-col flex-1 border-t border-slate-50">
+            <span class="text-[10px] font-semibold text-[#0046AD] uppercase">${p.category || 'General'}</span>
+            <h3 onclick="openProductModal('${p.id}')" class="font-bold text-slate-900 text-xs sm:text-sm leading-snug mt-0.5 line-clamp-2 cursor-pointer">${p.name}</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${p.presentation || ''} ${p.active ? '· ' + p.active : ''}</p>
+            <div class="mt-auto pt-3 space-y-2">
+              <div class="text-base sm:text-lg font-extrabold text-[#0046AD] leading-none">${fmt(p.priceUsd, p.priceVes, p.priceCop)}</div>
+              <button onclick="addToCart('${p.id}')" class="w-full bg-[#0046AD] hover:bg-[#003380] text-white font-bold text-xs py-2 rounded-full transition active:scale-95">
+                + Agregar
+              </button>
             </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openProductModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('mImg').src = p.image || 'https://placehold.co/350x350?text=24/7';
+      document.getElementById('mCat').textContent = p.category || 'General';
+      document.getElementById('mSku').textContent = `SKU: ${p.sku || '-'}`;
+      document.getElementById('mName').textContent = p.name;
+      document.getElementById('mMeta').textContent = `${p.brand || ''} · ${p.presentation || ''} ${p.active ? '· Principio activo: ' + p.active : ''}`;
+      document.getElementById('mDesc').textContent = p.description || 'Disponible para entrega inmediata en Cordero con motorizado CorderoVoy.';
+      document.getElementById('mPriceMain').textContent = fmt(p.priceUsd, p.priceVes, p.priceCop);
+      document.getElementById('mPriceAlt').textContent = `$${Number(p.priceUsd).toFixed(2)} · Bs. ${Number(p.priceVes ?? p.priceUsd * config.vesRate).toFixed(2)} · COP $${Math.round(p.priceCop ?? p.priceUsd * config.copRate).toLocaleString()}`;
+      document.getElementById('mAddBtn').onclick = () => { addToCart(p.id); closeProductModal(); };
+      const m = document.getElementById('productModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProductModal() {
+      const m = document.getElementById('productModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const ex = cart.find(x => x.id === id);
+      if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+      updateCartUI();
+    }
+    function changeQty(id, delta) {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const subUsd = cart.reduce((s, i) => s + (i.priceUsd * i.qty), 0);
+      const shipUsd = count > 0 ? Number(config.shippingUsd) : 0;
+      const totalUsd = subUsd + shipUsd;
+
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('headerCartTotal').textContent = fmt(totalUsd);
+      document.getElementById('cSub').textContent = fmt(subUsd);
+      document.getElementById('cShip').textContent = fmt(shipUsd);
+      document.getElementById('cTotal').textContent = fmt(totalUsd);
+
+      const box = document.getElementById('cartItems');
+      if (!cart.length) {
+        box.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs"><i class="fa-solid fa-cart-shopping text-3xl mb-2"></i><p>Tu carrito está vacío</p></div>`;
+        return;
+      }
+      box.innerHTML = cart.map(i => `
+        <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
+          <img src="${i.image || 'https://placehold.co/80x80?text=24/7'}" class="w-12 h-12 rounded-lg object-contain bg-slate-50 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-xs text-slate-900 truncate">${i.name}</div>
+            <div class="text-[11px] font-bold text-[#0046AD]">${fmt(i.priceUsd * i.qty)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-full px-2 py-1">
+            <button onclick="changeQty('${i.id}', -1)" class="w-5 h-5 rounded-full bg-white shadow text-xs font-bold">-</button>
+            <span class="text-xs font-bold w-4 text-center">${i.qty}</span>
+            <button onclick="changeQty('${i.id}', 1)" class="w-5 h-5 rounded-full bg-white shadow text-xs font-bold">+</button>
           </div>
         </div>
       `).join('');
     }
 
-    function addCart(id) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      const ex = cart.find(x => x.id === id);
-      if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
-      updateCart();
+    function toggleCart() {
+      const overlay = document.getElementById('cartOverlay');
+      const drawer = document.getElementById('cartDrawer');
+      const closed = drawer.classList.contains('translate-x-full');
+      overlay.classList.toggle('hidden', !closed);
+      drawer.classList.toggle('translate-x-full', !closed);
     }
-    function updateCart() {
-      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
-      const sub = cart.reduce((s, i) => s + i.priceUsd * i.qty, 0);
-      const total = sub + (cart.length ? Number(config.shippingUsd) : 0);
-      document.getElementById('cartTotal').textContent = fmt(total);
-      document.getElementById('cartItems').innerHTML = cart.map(i => `<div class="flex justify-between bg-black/40 p-2.5 rounded-xl"><span>${i.qty}x ${i.name}</span><strong>${fmt(i.priceUsd * i.qty)}</strong></div>`).join('');
-    }
-    function toggleCart() { document.getElementById('cartDrawer').classList.toggle('hidden'); }
 
-    function dispatchOrderToCorderoVoy() {
-      if (!cart.length) return alert('Carrito vacío.');
+    function checkoutCorderoVoy() {
+      if (!cart.length) return alert('Agrega al menos un producto.');
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       const address = document.getElementById('custAddress').value.trim();
-      if (!name || !address) return alert('Indica nombre y dirección.');
-      const sub = cart.reduce((s, i) => s + i.priceUsd * i.qty, 0);
-      const total = Number((sub + Number(config.shippingUsd)).toFixed(2));
-      const summary = cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const pay = document.getElementById('custPay').value;
+      if (!name || !address) return alert('Por favor indica tu nombre y dirección en Cordero.');
+
+      const subUsd = cart.reduce((s, i) => s + (i.priceUsd * i.qty), 0);
+      const totalUsd = Number((subUsd + Number(config.shippingUsd)).toFixed(2));
+      const summary = cart.map(i => `${i.qty}x ${i.name} (${i.sku || 'S/SKU'})`).join(', ');
+
+      // Crea la carrera en Firebase para que aparezca de inmediato en conductor.html
       const ref = ridesRef.push();
       ref.set({
-        origin: 'Farmacia 24/7 (Cordero)', dest: `${address} — ${name}`,
-        total, pay: `Tienda 24/7 (${currency})`, phone, type: 'moto',
-        dist: 'Mandado 24/7', eta: summary, status: 'searching', createdAt: Date.now()
+        origin: 'Farmacia 24/7 (Cordero)',
+        dest: `${address} — ${name}`,
+        total: totalUsd,
+        pay: `${pay} · Pedido 24/7`,
+        phone,
+        type: 'moto',
+        dist: 'Delivery 24/7',
+        eta: summary,
+        status: 'searching',
+        createdAt: Date.now()
       });
-      alert('¡Pedido enviado! Un motorizado CorderoVoy lo verá en su consola.');
-      cart = []; updateCart(); toggleCart();
+
+      const msg = `🛒 *PEDIDO FARMACIA 24/7 — CORDEROVOY*\n*Cliente:* ${name}\n*Tel:* ${phone}\n*Dirección:* ${address}\n*Pago:* ${pay}\n\n*Productos:*\n${cart.map(i => `• ${i.qty}x ${i.name}`).join('\n')}\n\n*Total (${currentCurrency}):* ${fmt(totalUsd)}`;
+      window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+
+      alert('¡Pedido confirmado! Ya fue enviado a los motorizados CorderoVoy.');
+      cart = []; updateCartUI(); toggleCart();
     }
 
-    document.getElementById('searchInput').addEventListener('input', render);
-    document.getElementById('currencySelect').addEventListener('change', e => { currency = e.target.value; render(); updateCart(); });
-    render(); updateCart();
+    document.getElementById('searchInput').addEventListener('input', renderProducts);
+    document.getElementById('sortSelect').addEventListener('change', renderProducts);
+    document.getElementById('currencySelect').addEventListener('change', e => {
+      currentCurrency = e.target.value;
+      renderProducts();
+      updateCartUI();
+    });
   </script>
 </body>
 </html>
