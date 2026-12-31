@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Catálogo 24/7 | Farmacia CorderoVoy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #F1F5F9; color: #0F172A; }
+    .cell {
+      width: 100%; background: transparent; border: 1px solid transparent;
+      padding: 6px 8px; border-radius: 6px; font-size: 12px; outline: none;
+    }
+    .cell:focus { background: #fff; border-color: #0046AD; box-shadow: 0 0 0 2px rgba(0,70,173,0.12); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <header class="bg-[#0046AD] text-white px-5 py-4 shadow sticky top-0 z-30">
+    <div class="max-w-[1550px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-white text-[#0046AD] font-extrabold text-sm flex items-center justify-center">24/7</div>
+        <div>
+          <h1 class="font-extrabold text-base leading-tight">Administrador de Productos 24/7</h1>
+          <p class="text-[11px] text-blue-100">Sincronizado en tiempo real con <code class="font-bold">farmacia247.html</code></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="addNewRow()" class="bg-[#00A650] hover:bg-[#008f45] text-white text-xs font-bold px-4 py-2 rounded-lg">
+          <i class="fa-solid fa-plus mr-1"></i> Nuevo renglón
+        </button>
+        <button onclick="saveAllToFirebase()" class="bg-white text-[#0046AD] hover:bg-blue-50 text-xs font-extrabold px-4 py-2 rounded-lg shadow">
+          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Guardar en la nube
+        </button>
+        <button onclick="exportCSV()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg">
+          CSV
+        </button>
+        <a href="farmacia247.html" target="_blank" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg">
+          Ver Tienda ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1550px] mx-auto px-5 py-5 space-y-4">
+
+    <!-- Panel de Tasas y Configuración -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tasa Bs. por 1 USD</label>
+        <input id="vesRate" type="number" step="0.01" value="60" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tasa COP por 1 USD</label>
+        <input id="copRate" type="number" step="1" value="4200" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Envío Moto ($)</label>
+        <input id="shippingUsd" type="number" step="0.1" value="1.5" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">WhatsApp Tienda</label>
+        <input id="whatsappNum" type="text" value="584129315743" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold">
+      </div>
+      <button onclick="recalculateAll()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs py-2.5 px-4 rounded-lg">
+        <i class="fa-solid fa-rotate mr-1"></i> Recalcular Bs. y COP
+      </button>
+    </section>
+
+    <!-- Tabla editable por renglones -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1300px]">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
+              <th class="p-2.5 w-12">Foto</th>
+              <th class="p-2.5 w-44">URL Imagen</th>
+              <th class="p-2.5 w-28">SKU / Código</th>
+              <th class="p-2.5 w-48">Nombre Producto</th>
+              <th class="p-2.5 w-36">Principio Activo</th>
+              <th class="p-2.5 w-28">Marca / Lab</th>
+              <th class="p-2.5 w-36">Presentación</th>
+              <th class="p-2.5 w-32">Categoría</th>
+              <th class="p-2.5 w-20">USD ($)</th>
+              <th class="p-2.5 w-24">Bs. (VES)</th>
+              <th class="p-2.5 w-24">COP ($)</th>
+              <th class="p-2.5 w-16">Stock</th>
+              <th class="p-2.5 w-14 text-center">Récipe</th>
+              <th class="p-2.5 w-12 text-center">✕</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-[#00A650] text-white px-5 py-3 rounded-xl font-bold text-xs shadow-xl">
+    ¡Catálogo guardado y sincronizado en vivo!
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
+      authDomain: 'haaru-d3516.firebaseapp.com',
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
+      projectId: 'haaru-d3516',
+      appId: '1:824924470805:web:8afec2047325d53f58581c'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const productsRef = db.ref('farmacia247_productos');
+    const configRef = db.ref('farmacia247_config');
+
+    let products = [];
+
+    configRef.once('value', (snap) => {
+      const c = snap.val();
+      if (!c) return;
+      document.getElementById('vesRate').value = c.vesRate ?? 60;
+      document.getElementById('copRate').value = c.copRate ?? 4200;
+      document.getElementById('shippingUsd').value = c.shippingUsd ?? 1.5;
+      document.getElementById('whatsappNum').value = c.whatsapp ?? '584129315743';
+    });
+
+    productsRef.once('value', (snap) => {
+      const val = snap.val();
+      if (val) {
+        products = Object.entries(val).map(([id, p]) => ({ id, ...p }));
+      }
+      renderRows();
+    });
+
+    function renderRows() {
+      const tbody = document.getElementById('rowsBody');
+      if (!products.length) {
+        tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-xs text-slate-400">No hay productos. Haz clic en <strong>+ Nuevo renglón</strong> para comenzar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = products.map((p, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-2"><img src="${p.image || 'https://placehold.co/60x60?text=Img'}" class="w-9 h-9 rounded object-contain border border-slate-200 bg-white" /></td>
+          <td class="p-1"><input class="cell" value="${p.image || ''}" onchange="setF(${i},'image',this.value);renderRows()" placeholder="https://..."></td>
+          <td class="p-1"><input class="cell font-mono" value="${p.sku || ''}" onchange="setF(${i},'sku',this.value)"></td>
+          <td class="p-1"><input class="cell font-bold" value="${p.name || ''}" onchange="setF(${i},'name',this.value)"></td>
+          <td class="p-1"><input class="cell" value="${p.active || ''}" onchange="setF(${i},'active',this.value)"></td>
+          <td class="p-1"><input class="cell" value="${p.brand || ''}" onchange="setF(${i},'brand',this.value)"></td>
+          <td class="p-1"><input class="cell" value="${p.presentation || ''}" onchange="setF(${i},'presentation',this.value)"></td>
+          <td class="p-1"><input class="cell" value="${p.category || ''}" onchange="setF(${i},'category',this.value)"></td>
+          <td class="p-1"><input type="number" step="0.01" class="cell font-bold text-[#0046AD]" value="${p.priceUsd ?? 0}" onchange="setUsd(${i},this.value)"></td>
+          <td class="p-1"><input type="number" step="0.01" class="cell" value="${p.priceVes ?? 0}" onchange="setF(${i},'priceVes',Number(this.value))"></td>
+          <td class="p-1"><input type="number" step="1" class="cell" value="${p.priceCop ?? 0}" onchange="setF(${i},'priceCop',Number(this.value))"></td>
+          <td class="p-1"><input type="number" class="cell font-bold" value="${p.stock ?? 0}" onchange="setF(${i},'stock',Number(this.value))"></td>
+          <td class="p-1 text-center"><input type="checkbox" class="accent-rose-600 w-4 h-4" ${p.recipe ? 'checked' : ''} onchange="setF(${i},'recipe',this.checked)"></td>
+          <td class="p-1 text-center"><button onclick="delRow(${i})" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    function setF(i, k, v) { products[i][k] = v; }
+    function setUsd(i, v) {
+      const usd = Number(v) || 0;
+      const vr = Number(document.getElementById('vesRate').value) || 60;
+      const cr = Number(document.getElementById('copRate').value) || 4200;
+      products[i].priceUsd = usd;
+      products[i].priceVes = Number((usd * vr).toFixed(2));
+      products[i].priceCop = Math.round(usd * cr);
+      renderRows();
+    }
+    function recalculateAll() {
+      const vr = Number(document.getElementById('vesRate').value) || 60;
+      const cr = Number(document.getElementById('copRate').value) || 4200;
+      products = products.map(p => ({ ...p, priceVes: Number(((p.priceUsd || 0) * vr).toFixed(2)), priceCop: Math.round((p.priceUsd || 0) * cr) }));
+      renderRows();
+      saveAllToFirebase();
+    }
+    function addNewRow() {
+      products.unshift({
+        id: 'p' + Date.now(), sku: '759' + String(products.length + 1).padStart(4, '0'),
+        name: 'Nuevo producto', active: '', brand: '', presentation: '',
+        category: 'Medicamentos', priceUsd: 0, priceVes: 0, priceCop: 0, stock: 10, recipe: false, image: ''
+      });
+      renderRows();
+    }
+    function delRow(i) {
+      if (!confirm('¿Eliminar este producto?')) return;
+      products.splice(i, 1);
+      renderRows();
+    }
+    async function saveAllToFirebase() {
+      const cfg = {
+        vesRate: Number(document.getElementById('vesRate').value) || 60,
+        copRate: Number(document.getElementById('copRate').value) || 4200,
+        shippingUsd: Number(document.getElementById('shippingUsd').value) || 1.5,
+        whatsapp: document.getElementById('whatsappNum').value.trim() || '584129315743'
+      };
+      const obj = {};
+      products.forEach(p => { obj[p.id] = p; });
+      await configRef.set(cfg);
+      await productsRef.set(obj);
+      const t = document.getElementById('toast');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+    function exportCSV() {
+      const header = 'sku,name,active,brand,presentation,category,priceUsd,priceVes,priceCop,stock,recipe,image\n';
+      const rows = products.map(p => [p.sku, p.name, p.active, p.brand, p.presentation, p.category, p.priceUsd, p.priceVes, p.priceCop, p.stock, p.recipe, p.image].map(x => `"${String(x ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([header + rows], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'catalogo_247.csv';
+      a.click();
+    }
+  </script>
+</body>
+</html>
