@@ -25,7 +25,7 @@
         <div class="w-9 h-9 rounded-lg bg-white text-[#0046AD] font-extrabold text-sm flex items-center justify-center">24/7</div>
         <div>
           <h1 class="font-extrabold text-base leading-tight">Administrador de Productos 24/7</h1>
-          <p class="text-[11px] text-blue-100">Sincronizado en tiempo real con <code class="font-bold">farmacia247.html</code></p>
+          <p class="text-[11px] text-blue-100">Firebase RTDB (<code class="font-bold">farmacia247_productos</code>) · Sincronizado con <code class="font-bold">farmacia247.html</code></p>
         </div>
       </div>
 
@@ -48,7 +48,6 @@
 
   <main class="max-w-[1550px] mx-auto px-5 py-5 space-y-4">
 
-    <!-- Panel de Tasas y Configuración -->
     <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
       <div>
         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tasa Bs. por 1 USD</label>
@@ -71,14 +70,13 @@
       </button>
     </section>
 
-    <!-- Tabla editable por renglones -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[1300px]">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
-              <th class="p-2.5 w-12">Foto</th>
-              <th class="p-2.5 w-44">URL Imagen</th>
+              <th class="p-2.5 w-14">Foto</th>
+              <th class="p-2.5 w-44">URL Imagen / Base64</th>
               <th class="p-2.5 w-28">SKU / Código</th>
               <th class="p-2.5 w-48">Nombre Producto</th>
               <th class="p-2.5 w-36">Principio Activo</th>
@@ -145,8 +143,14 @@
       }
       tbody.innerHTML = products.map((p, i) => `
         <tr class="hover:bg-blue-50/40">
-          <td class="p-2"><img src="${p.image || 'https://placehold.co/60x60?text=Img'}" class="w-9 h-9 rounded object-contain border border-slate-200 bg-white" /></td>
-          <td class="p-1"><input class="cell" value="${p.image || ''}" onchange="setF(${i},'image',this.value);renderRows()" placeholder="https://..."></td>
+          <td class="p-2">
+            <label for="file-${i}" title="Subir foto" class="cursor-pointer block w-10 h-10 rounded-lg border border-slate-300 bg-white overflow-hidden relative group">
+              <img src="${p.image || 'https://placehold.co/60x60?text=+'}" class="w-full h-full object-contain" />
+              <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">Subir</span>
+            </label>
+            <input id="file-${i}" type="file" accept="image/*" class="hidden" onchange="uploadRowPhoto(${i}, event)" />
+          </td>
+          <td class="p-1"><input class="cell" value="${p.image || ''}" onchange="setF(${i},'image',this.value);renderRows()" placeholder="https://... o toca la foto"></td>
           <td class="p-1"><input class="cell font-mono" value="${p.sku || ''}" onchange="setF(${i},'sku',this.value)"></td>
           <td class="p-1"><input class="cell font-bold" value="${p.name || ''}" onchange="setF(${i},'name',this.value)"></td>
           <td class="p-1"><input class="cell" value="${p.active || ''}" onchange="setF(${i},'active',this.value)"></td>
@@ -161,6 +165,27 @@
           <td class="p-1 text-center"><button onclick="delRow(${i})" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
         </tr>
       `).join('');
+    }
+
+    function uploadRowPhoto(i, e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 450;
+          const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          products[i].image = canvas.toDataURL('image/jpeg', 0.75);
+          renderRows();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function setF(i, k, v) { products[i][k] = v; }
@@ -194,19 +219,23 @@
       renderRows();
     }
     async function saveAllToFirebase() {
-      const cfg = {
-        vesRate: Number(document.getElementById('vesRate').value) || 60,
-        copRate: Number(document.getElementById('copRate').value) || 4200,
-        shippingUsd: Number(document.getElementById('shippingUsd').value) || 1.5,
-        whatsapp: document.getElementById('whatsappNum').value.trim() || '584129315743'
-      };
-      const obj = {};
-      products.forEach(p => { obj[p.id] = p; });
-      await configRef.set(cfg);
-      await productsRef.set(obj);
-      const t = document.getElementById('toast');
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2400);
+      try {
+        const cfg = {
+          vesRate: Number(document.getElementById('vesRate').value) || 60,
+          copRate: Number(document.getElementById('copRate').value) || 4200,
+          shippingUsd: Number(document.getElementById('shippingUsd').value) || 1.5,
+          whatsapp: document.getElementById('whatsappNum').value.trim() || '584129315743'
+        };
+        const obj = {};
+        products.forEach(p => { obj[p.id] = p; });
+        await configRef.set(cfg);
+        await productsRef.set(obj);
+        const t = document.getElementById('toast');
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 2400);
+      } catch (err) {
+        alert('Error al guardar en Firebase: ' + (err && err.message ? err.message : err));
+      }
     }
     function exportCSV() {
       const header = 'sku,name,active,brand,presentation,category,priceUsd,priceVes,priceCop,stock,recipe,image\n';
