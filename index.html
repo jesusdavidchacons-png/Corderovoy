@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CorderoVoy — Próximamente</title>
-  <meta name="description" content="Tu pueblo en movimiento. Motos, mandados, delivery y servicios verificados en Cordero, Táchira." />
+  <title>CorderoVoy — Súper App</title>
+  <meta name="description" content="Tu pueblo en movimiento. Motos, mandados, farmacia 24/7 y servicios verificados en Cordero, Táchira." />
   <meta name="theme-color" content="#141414" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
   <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,70 +22,43 @@
       --cv-amber: #FFC400;
       --cv-border: rgba(255, 255, 255, 0.08);
     }
-
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-
     body {
       background: var(--cv-bg);
       color: #f5f5f5;
       overflow-x: hidden;
-      background-image: radial-gradient(circle at 50% 0%, rgba(164, 249, 30, 0.06) 0%, transparent 55%);
+      background-image: radial-gradient(circle at 50% 0%, rgba(164, 249, 30, 0.08) 0%, transparent 55%);
     }
-
-    .fade-out {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-    }
-
+    .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
     .cv-dot-lime {
       background: var(--cv-lime);
       box-shadow: 0 0 10px rgba(164, 249, 30, 0.75);
       animation: pulse 2s infinite ease-in-out;
     }
-
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.85); }
     }
-
     .cv-badge {
       background: rgba(164, 249, 30, 0.10);
       color: var(--cv-lime);
       border: 1px solid rgba(164, 249, 30, 0.30);
     }
-
-    .cv-card {
-      background: var(--cv-surface);
-      border: 1px solid var(--cv-border);
-    }
-
-    .cv-btn-lime {
-      background: var(--cv-lime);
-      color: #111111;
-    }
-    .cv-btn-lime:hover {
-      background: var(--cv-lime-hover);
-    }
+    .cv-card { background: var(--cv-surface); border: 1px solid var(--cv-border); }
+    .cv-btn-lime { background: var(--cv-lime); color: #111111; }
+    .cv-btn-lime:hover { background: var(--cv-lime-hover); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
 
-  <!-- ========================================================= -->
-  <!-- 1. INTRO CON VIDEO DE ANIMACIÓN (CorderoVoy.mp4)          -->
-  <!-- ========================================================= -->
   <div id="introOverlay" class="fixed inset-0 z-50 flex items-center justify-center" style="background: var(--cv-bg);">
     <video
       id="introVideo"
       src="CorderoVoy.mp4"
       poster="icono_CorderoVoy.png"
       class="w-full h-full object-cover"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
+      autoplay muted playsinline preload="auto"
     ></video>
-
     <button
       onclick="cerrarIntro()"
       class="absolute top-6 right-5 px-4 py-1.5 rounded-full backdrop-blur-md text-xs font-semibold text-white/90 transition hover:text-white"
@@ -94,72 +68,65 @@
     </button>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 2. PANTALLA MINIMAL "PRÓXIMAMENTE"                        -->
-  <!-- ========================================================= -->
-  <main class="w-full max-w-lg mx-auto flex-1 flex flex-col items-center justify-center px-5 py-12 text-center gap-7">
+  <main class="w-full max-w-lg mx-auto flex-1 flex flex-col items-center justify-center px-5 py-10 text-center gap-6">
+    <img src="logo_CorderoVoy.png" alt="CorderoVoy" class="h-14 sm:h-16 w-auto max-w-[260px] object-contain" />
 
-    <!-- Logo oficial -->
-    <img
-      src="logo_CorderoVoy.png"
-      alt="CorderoVoy"
-      class="h-14 sm:h-16 w-auto max-w-[260px] object-contain"
-    />
-
-    <!-- Etiqueta Próximamente -->
     <div class="cv-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em]">
       <span class="w-1.5 h-1.5 rounded-full cv-dot-lime"></span>
-      Próximamente
+      WebApp Activa · Cordero
     </div>
 
-    <!-- Propuesta de valor minimal -->
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-2.5">
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
         Tu pueblo en movimiento.
       </h1>
       <p class="text-sm text-white/60 leading-relaxed max-w-sm mx-auto">
-        Motos, mandados, delivery y servicios verificados en un solo lugar.
-        Estamos preparando el lanzamiento en Cordero, Táchira.
+        Motos, carros, mandados, farmacia 24/7 y verificación de compra en vivo en Cordero, Táchira.
       </p>
     </div>
 
-    <!-- Resumen visual de la Súper App -->
     <div class="grid grid-cols-3 gap-2.5 w-full mt-1">
-      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
+      <a href="pasajero.html" class="cv-card rounded-2xl py-4 px-2 flex flex-col items-center gap-1 hover:border-[var(--cv-lime)] transition">
         <span class="text-xl">🏍️</span>
-        <span class="text-[11px] font-semibold text-white/90">Motos</span>
-      </div>
-      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
-        <span class="text-xl">📦</span>
-        <span class="text-[11px] font-semibold text-white/90">Mandados</span>
-      </div>
-      <div class="cv-card rounded-2xl py-3.5 px-2 flex flex-col items-center gap-1">
-        <span class="text-xl">🍔</span>
-        <span class="text-[11px] font-semibold text-white/90">Delivery</span>
-      </div>
+        <span class="text-[11px] font-bold text-white">Pedir Carrera</span>
+      </a>
+      <a href="farmacia247.html" class="cv-card rounded-2xl py-4 px-2 flex flex-col items-center gap-1 hover:border-[var(--cv-lime)] transition">
+        <span class="text-xl">💊</span>
+        <span class="text-[11px] font-bold text-white">Farmacia 24/7</span>
+      </a>
+      <a href="conductor.html" class="cv-card rounded-2xl py-4 px-2 flex flex-col items-center gap-1 hover:border-[var(--cv-lime)] transition">
+        <span class="text-xl">🛵</span>
+        <span class="text-[11px] font-bold text-white">Conductores</span>
+      </a>
     </div>
 
-    <!-- Botón WhatsApp para conductores fundadores o info -->
-    <a
-      href="https://wa.me/584129315743?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20lanzamiento%20de%20CorderoVoy"
-      target="_blank"
-      rel="noopener"
-      class="cv-btn-lime inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-bold transition active:scale-[0.98] mt-1"
-    >
-      Quiero ser conductor fundador
-    </a>
+    <div class="flex flex-col gap-2.5 w-full mt-1">
+      <a href="pasajero.html" class="cv-btn-lime inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-extrabold transition active:scale-[0.98]">
+        Entrar como pasajero
+      </a>
+      <a
+        href="https://wa.me/584129315743?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20CorderoVoy"
+        target="_blank" rel="noopener"
+        class="cv-card inline-flex items-center justify-center px-7 py-3 rounded-2xl text-xs font-semibold text-white/80 hover:text-white transition"
+      >
+        WhatsApp · Conductor fundador
+      </a>
+    </div>
   </main>
 
-  <!-- Footer minimalista -->
   <footer class="w-full max-w-lg mx-auto px-5 pb-6 pt-2 flex items-center justify-between text-[11px] text-white/40">
     <div class="flex items-center gap-2">
       <img src="icono_CorderoVoy.png" alt="CorderoVoy" class="h-4 w-4 rounded object-contain opacity-80" />
       <span>© 2026 CorderoVoy</span>
     </div>
-    <span>Cordero, Táchira</span>
+    <div class="flex items-center gap-3">
+      <a href="administrador.html" class="hover:text-white/80 transition">Admin</a>
+      <span>Cordero, Táchira</span>
+    </div>
   </footer>
 
   <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     const introOverlay = document.getElementById('introOverlay');
     const introVideo = document.getElementById('introVideo');
 
@@ -176,9 +143,7 @@
       introVideo.addEventListener('ended', cerrarIntro);
       introVideo.addEventListener('error', cerrarIntro);
       setTimeout(() => {
-        if (introVideo.paused && introVideo.currentTime === 0) {
-          cerrarIntro();
-        }
+        if (introVideo.paused && introVideo.currentTime === 0) cerrarIntro();
       }, 2500);
     } else {
       cerrarIntro();
