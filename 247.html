@@ -129,7 +129,7 @@
         </span>
         <button onclick="replayIntro()" class="hover:underline opacity-90">Intro</button>
         <a href="index.html" class="hover:underline opacity-90">← Inicio</a>
-        <a href="admin24horas.html" class="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded font-semibold">Admin</a>
+        <a href="admin247.html" class="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded font-semibold">Admin</a>
       </div>
     </div>
   </div>
@@ -350,17 +350,30 @@
       cerrarIntro();
     }
 
-    firebase.initializeApp({
+    // Proyecto principal: catálogo y configuración de Farmacia 24/7
+    const catalogApp = firebase.initializeApp({
+      apiKey: "AIzaSyBRO26U9MglceKiTaOxK5MFna4r8SmFZLY",
+      authDomain: "farmacia-247-cordero.firebaseapp.com",
+      databaseURL: "https://farmacia-247-cordero-default-rtdb.firebaseio.com",
+      projectId: "farmacia-247-cordero",
+      storageBucket: "farmacia-247-cordero.firebasestorage.app",
+      messagingSenderId: "1025881564753",
+      appId: "1:1025881564753:web:788bb5df92d00ff6c2fa70",
+      measurementId: "G-EKGP06399R"
+    });
+    const db = catalogApp.database();
+    const productsRef = db.ref('/');
+    const configRef = db.ref('farmacia247_config');
+
+    // Proyecto secundario: despacho de motorizados CorderoVoy
+    const ridesApp = firebase.initializeApp({
       apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
       authDomain: 'haaru-d3516.firebaseapp.com',
       databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
       projectId: 'haaru-d3516',
       appId: '1:824924470805:web:8afec2047325d53f58581c'
-    });
-    const db = firebase.database();
-    const productsRef = db.ref('farmacia247_productos');
-    const configRef = db.ref('farmacia247_config');
-    const ridesRef = db.ref('rides');
+    }, 'ridesApp');
+    const ridesRef = ridesApp.database().ref('rides');
 
     const NIGHT_CATS = ['Licores', 'Golosinas', 'Snacks', 'Bebidas', 'Rumba', 'Hielo', 'Vapes', 'Cigarrillos'];
     const SAMPLE_PRODUCTS = [
@@ -427,9 +440,12 @@
 
     productsRef.on('value', (snap) => {
       const val = snap.val();
-      products = (val && Object.keys(val).length)
-        ? Object.entries(val).map(([id, p]) => ({ id, ...p }))
-        : SAMPLE_PRODUCTS;
+      const loaded = val
+        ? Object.entries(val)
+            .filter(([key, p]) => key !== 'farmacia247_config' && key !== 'rides' && p && typeof p === 'object')
+            .map(([id, p]) => ({ id, ...p }))
+        : [];
+      products = loaded.length ? loaded : SAMPLE_PRODUCTS;
       renderCategories();
       renderProducts();
     });
@@ -580,3 +596,4 @@
   </script>
 </body>
 </html>
+
