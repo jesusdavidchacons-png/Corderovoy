@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>24/7 Farmacia & Nocturno | CorderoVoy</title>
   <meta name="theme-color" content="#7C69EF" />
-  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link rel="icon" type="image/png" href="247.png" />
+  <link rel="apple-touch-icon" href="247.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,6 +54,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    .intro-fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
     .ui-card {
       background: var(--bg-card);
       border-color: var(--border-ui);
@@ -71,7 +78,6 @@
     .ui-soft { background: var(--bg-soft); }
     .ui-muted { color: var(--text-muted); }
 
-    /* Switch pill Farmacia / Nocturno */
     .mode-switch {
       background: rgba(0, 0, 0, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -89,17 +95,39 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- INTRO CON VIDEO 247.mp4 -->
+  <div id="introOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#120E1E]">
+    <video
+      id="introVideo"
+      src="247.mp4"
+      poster="247.png"
+      class="w-full h-full object-cover"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <button
+      onclick="cerrarIntro()"
+      class="absolute top-5 right-5 px-4 py-1.5 rounded-full backdrop-blur-md text-xs font-bold text-white border border-white/25 bg-black/50 hover:bg-black/70 transition"
+    >
+      Saltar
+    </button>
+  </div>
+
   <!-- TOPBAR -->
   <div class="ui-topbar text-white text-[11px] py-1.5 px-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <i id="topIcon" class="fa-solid fa-sparkles text-[#E8E2FF]"></i>
+        <img src="247.png" alt="24/7" class="w-4 h-4 rounded object-contain bg-white/90 p-0.5" />
         <span><strong>Cordero, Táchira</strong> · Motorizados <strong>CorderoVoy</strong></span>
       </div>
       <div class="flex items-center gap-3">
         <span class="hidden sm:inline opacity-85">
           1$ = <strong id="top-ves">60.00</strong> Bs · <strong id="top-cop">4,200</strong> COP
         </span>
+        <button onclick="replayIntro()" class="hover:underline opacity-90">Intro</button>
         <a href="index.html" class="hover:underline opacity-90">← Inicio</a>
         <a href="admin24horas.html" class="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded font-semibold">Admin</a>
       </div>
@@ -109,11 +137,10 @@
   <!-- HEADER -->
   <header class="ui-header text-white sticky top-0 z-40 shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 md:gap-5">
-      <!-- Marca + Selector Dual Farmacia / Nocturno -->
       <div class="flex items-center gap-2.5 shrink-0">
         <a href="farmacia247.html" class="flex items-center gap-2">
-          <div class="w-10 h-10 rounded-xl bg-white text-[#6553D4] font-extrabold text-xs flex items-center justify-center shadow" id="brandBox">
-            24/7
+          <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow overflow-hidden">
+            <img src="247.png" alt="24/7" class="w-full h-full object-contain" />
           </div>
           <div class="hidden sm:block leading-tight">
             <div class="font-extrabold text-base tracking-tight" id="brandTitle">24/7 Farmacia</div>
@@ -131,7 +158,6 @@
         </div>
       </div>
 
-      <!-- Buscador -->
       <div class="flex-1 min-w-[200px] relative">
         <input
           id="searchInput"
@@ -144,7 +170,6 @@
         </button>
       </div>
 
-      <!-- Moneda + Carrito -->
       <div class="flex items-center gap-2 shrink-0">
         <select id="currencySelect" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-full px-3 py-2 text-xs font-bold outline-none cursor-pointer">
           <option value="USD" class="text-slate-900">🇺🇸 USD ($)</option>
@@ -160,7 +185,6 @@
       </div>
     </div>
 
-    <!-- Categorías -->
     <div class="ui-card border-b">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryBar"></div>
     </div>
@@ -168,25 +192,28 @@
 
   <!-- MAIN -->
   <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-6">
-    <!-- Hero -->
     <section class="ui-hero rounded-2xl text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-md">
-      <div class="space-y-2 max-w-xl">
-        <span id="heroTag" class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-bold">
-          <i class="fa-solid fa-heart-pulse"></i> Modo Farmacia · Suave y confiable
-        </span>
-        <h1 id="heroTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
-          Salud, bienestar y cuidado diario en Cordero.
-        </h1>
-        <p id="heroDesc" class="text-xs md:text-sm text-white/90">
-          Cambia a <strong>Nocturno</strong> cuando quieras pedir licores, golosinas, snacks y combos de rumba con el mismo carrito.
-        </p>
+      <div class="flex items-center gap-4 max-w-2xl">
+        <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-white/95 p-2 items-center justify-center shrink-0 shadow-lg">
+          <img src="247.png" alt="Logo 24/7" class="w-full h-full object-contain" />
+        </div>
+        <div class="space-y-1.5">
+          <span id="heroTag" class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-bold">
+            <i class="fa-solid fa-heart-pulse"></i> Modo Farmacia · Suave y confiable
+          </span>
+          <h1 id="heroTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
+            Salud, bienestar y cuidado diario en Cordero.
+          </h1>
+          <p id="heroDesc" class="text-xs md:text-sm text-white/90">
+            Cambia a <strong>Nocturno</strong> cuando quieras pedir licores, golosinas, snacks y combos de rumba con el mismo carrito.
+          </p>
+        </div>
       </div>
       <button onclick="setMode(currentMode === 'farmacia' ? 'night' : 'farmacia')" class="shrink-0 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs px-4 py-2.5 rounded-full transition">
         <span id="heroSwitchLabel">Cambiar a Modo Nocturno 🪩</span>
       </button>
     </section>
 
-    <!-- Controles de catálogo -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-lg font-extrabold" id="catalogTitle">Todos los productos</h2>
@@ -206,7 +233,6 @@
       </div>
     </div>
 
-    <!-- Grid productos -->
     <section id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></section>
 
     <div id="emptyState" class="hidden ui-card rounded-2xl border p-12 text-center">
@@ -218,7 +244,10 @@
 
   <footer class="ui-card border-t mt-8 py-6 px-4 text-xs ui-muted">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <span><strong>24/7 CorderoVoy</strong> · Modo dual Farmacia & Nocturno</span>
+      <div class="flex items-center gap-2">
+        <img src="247.png" alt="24/7" class="w-5 h-5 rounded object-contain bg-white p-0.5" />
+        <span><strong>24/7 CorderoVoy</strong> · Modo dual Farmacia & Nocturno</span>
+      </div>
       <span>Cordero, Táchira</span>
     </div>
   </footer>
@@ -228,7 +257,7 @@
     <div class="ui-card border rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
       <div class="relative ui-soft p-6 flex items-center justify-center">
         <button onclick="closeProductModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full ui-card shadow text-xs font-bold flex items-center justify-center">✕</button>
-        <img id="mImg" src="" alt="" class="max-h-60 object-contain" />
+        <img id="mImg" src="247.png" alt="" class="max-h-60 object-contain" />
       </div>
       <div class="p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -252,9 +281,14 @@
   <div id="cartOverlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-black/55 backdrop-blur-sm z-50"></div>
   <aside id="cartDrawer" class="ui-card fixed top-0 right-0 h-full w-full max-w-md z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l">
     <div class="ui-header text-white p-4 flex items-center justify-between">
-      <div>
-        <h3 class="font-extrabold text-base">Tu Carrito 24/7</h3>
-        <p class="text-[11px] opacity-90">Despacho automático con motorizado CorderoVoy</p>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center">
+          <img src="247.png" alt="24/7" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base leading-tight">Tu Carrito 24/7</h3>
+          <p class="text-[11px] opacity-90">Despacho automático con motorizado CorderoVoy</p>
+        </div>
       </div>
       <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">✕</button>
     </div>
@@ -287,6 +321,35 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
+    const introOverlay = document.getElementById('introOverlay');
+    const introVideo = document.getElementById('introVideo');
+
+    function cerrarIntro() {
+      if (!introOverlay || introOverlay.classList.contains('intro-fade-out')) return;
+      introOverlay.classList.add('intro-fade-out');
+      setTimeout(() => {
+        introOverlay.classList.add('hidden');
+        if (introVideo) introVideo.pause();
+      }, 550);
+    }
+
+    function replayIntro() {
+      if (!introOverlay || !introVideo) return;
+      introOverlay.classList.remove('hidden', 'intro-fade-out');
+      introVideo.currentTime = 0;
+      introVideo.play().catch(() => {});
+    }
+
+    if (introVideo) {
+      introVideo.addEventListener('ended', cerrarIntro);
+      introVideo.addEventListener('error', cerrarIntro);
+      setTimeout(() => {
+        if (introVideo.paused && introVideo.currentTime === 0) cerrarIntro();
+      }, 2500);
+    } else {
+      cerrarIntro();
+    }
+
     firebase.initializeApp({
       apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
       authDomain: 'haaru-d3516.firebaseapp.com',
@@ -420,7 +483,7 @@
       grid.innerHTML = list.map(p => `
         <article class="ui-card rounded-2xl border overflow-hidden flex flex-col shadow-sm hover:shadow-lg">
           <button onclick="openProductModal('${p.id}')" class="relative aspect-square ui-soft p-3 flex items-center justify-center overflow-hidden">
-            <img src="${p.image || 'https://placehold.co/350x350?text=24/7'}" alt="${p.name}" class="w-full h-full object-contain hover:scale-105 transition duration-300" />
+            <img src="${p.image || '247.png'}" alt="${p.name}" class="w-full h-full object-contain hover:scale-105 transition duration-300" />
             ${p.recipe ? `<span class="absolute top-2 left-2 bg-rose-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Récipe</span>` : ''}
           </button>
           <div class="p-3 flex flex-col flex-1">
@@ -438,7 +501,7 @@
 
     function openProductModal(id) {
       const p = products.find(x => x.id === id); if (!p) return;
-      document.getElementById('mImg').src = p.image || 'https://placehold.co/350x350?text=24/7';
+      document.getElementById('mImg').src = p.image || '247.png';
       document.getElementById('mCat').textContent = p.category || 'General';
       document.getElementById('mSku').textContent = `SKU: ${p.sku || '-'}`;
       document.getElementById('mName').textContent = p.name;
@@ -472,7 +535,7 @@
       document.getElementById('cTotal').textContent = fmt(total);
       document.getElementById('cartItems').innerHTML = count ? cart.map(i => `
         <div class="ui-card border flex items-center gap-3 p-2.5 rounded-xl">
-          <img src="${i.image || 'https://placehold.co/80x80?text=24/7'}" class="w-12 h-12 rounded-lg object-contain ui-soft shrink-0" />
+          <img src="${i.image || '247.png'}" class="w-12 h-12 rounded-lg object-contain ui-soft shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="font-bold text-xs truncate">${i.name}</div>
             <div class="text-[11px] font-bold ui-accent-text">${fmt(i.priceUsd * i.qty)}</div>
