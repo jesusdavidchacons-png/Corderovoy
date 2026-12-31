@@ -104,18 +104,28 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    const firebaseConfig = {
-      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
-      authDomain: 'haaru-d3516.firebaseapp.com',
-      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
-      projectId: 'haaru-d3516',
-      appId: '1:824924470805:web:8afec2047325d53f58581c'
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const productsRef = db.ref('farmacia247_productos');
-    const configRef = db.ref('farmacia247_config');
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBRO26U9MglceKiTaOxK5MFna4r8SmFZLY",
+  authDomain: "farmacia-247-cordero.firebaseapp.com",
+  databaseURL: "https://farmacia-247-cordero-default-rtdb.firebaseio.com",
+  projectId: "farmacia-247-cordero",
+  storageBucket: "farmacia-247-cordero.firebasestorage.app",
+  messagingSenderId: "1025881564753",
+  appId: "1:1025881564753:web:788bb5df92d00ff6c2fa70",
+  measurementId: "G-EKGP06399R"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
     let products = [];
 
     configRef.once('value', (snap) => {
