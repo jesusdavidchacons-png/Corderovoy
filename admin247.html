@@ -25,7 +25,7 @@
         <div class="w-9 h-9 rounded-lg bg-white text-[#0046AD] font-extrabold text-sm flex items-center justify-center">24/7</div>
         <div>
           <h1 class="font-extrabold text-base leading-tight">Administrador de Productos 24/7</h1>
-          <p class="text-[11px] text-blue-100">Firebase RTDB (<code class="font-bold">farmacia247_productos</code>) · Sincronizado con <code class="font-bold">farmacia247.html</code></p>
+          <p class="text-[11px] text-blue-100">Firebase RTDB (Raíz) · Sincronizado con <code class="font-bold">farmacia247.html</code></p>
         </div>
       </div>
 
@@ -117,8 +117,11 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+    
+    // Configuración lee de su nodo
     const configRef = db.ref('farmacia247_config');
-    const productsRef = db.ref('farmacia247_productos');
+    // Productos leen directamente de la raíz
+    const productsRef = db.ref('/');
 
     let products = [];
 
@@ -134,7 +137,9 @@
     productsRef.once('value', (snap) => {
       const val = snap.val();
       if (val) {
-        products = Object.entries(val).map(([id, p]) => ({ id, ...p }));
+        products = Object.entries(val)
+          .filter(([key, p]) => key !== 'farmacia247_config' && p && typeof p === 'object')
+          .map(([id, p]) => ({ id, ...p }));
       }
       renderRows();
     });
@@ -142,7 +147,7 @@
     function renderRows() {
       const tbody = document.getElementById('rowsBody');
       if (!products.length) {
-        tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-xs text-slate-400">No hay productos. Haz clic en <strong>+ Nuevo renglón</strong> para comenzar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-xs text-slate-400">No hay productos en la raíz. Haz clic en <strong>+ Nuevo renglón</strong> para comenzar.</td></tr>`;
         return;
       }
       tbody.innerHTML = products.map((p, i) => `
@@ -231,9 +236,11 @@
           whatsapp: document.getElementById('whatsappNum').value.trim() || '584129315743'
         };
         const obj = {};
-        products.forEach(p => { obj[p.id] = p; });
+        products.forEach(p => {
+          if (p.id) obj[p.id] = p;
+        });
         await configRef.set(cfg);
-        await productsRef.set(obj);
+        await productsRef.update(obj);
         const t = document.getElementById('toast');
         t.classList.remove('hidden');
         setTimeout(() => t.classList.add('hidden'), 2400);
